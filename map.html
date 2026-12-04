@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Green Skyline – Bản đồ 3D</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css">
+<style>
+  html, body, #map { margin: 0; height: 100%; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+  .gd-popup .maplibregl-popup-content { border-radius: 10px; padding: 12px 14px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+  #err { position: absolute; left: 50%; top: 20px; transform: translateX(-50%); background: #fff3cd; color: #7a5a00; padding: 8px 14px; border-radius: 8px; display: none; z-index: 5; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="err"></div>
+<script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
+<script>window.GS_BASE = ""; // trình xem chi tiết (index.html) nằm cùng thư mục</script>
+<script src="gs-data.js"></script>
+<script src="gs-map3d.js"></script>
+<script>
+  // Trang bản đồ độc lập: nền OpenFreeMap (miễn phí, không cần khoá API) + mô hình Green Skyline
+  const site = GSData.getSite();
+  const map = new maplibregl.Map({
+    container: "map",
+    style: "https://tiles.openfreemap.org/styles/liberty",
+    center: site.anchor, zoom: 17.2, pitch: 58, bearing: -24, maxPitch: 80,
+    antialias: true, attributionControl: { compact: true }
+  });
+  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
+  map.on("load", function () { GSMap3D.attach(map, maplibregl); });
+  map.on("error", function (e) {
+    if (map.isStyleLoaded()) return;
+    const el = document.getElementById("err");
+    el.textContent = "Không tải được nền bản đồ. Kiểm tra kết nối Internet."; el.style.display = "block";
+    console.error(e.error || e);
+  });
+</script>
+</body>
+</html>
