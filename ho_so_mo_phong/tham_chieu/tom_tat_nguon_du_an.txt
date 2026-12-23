@@ -1,0 +1,13 @@
+Tóm tắt số liệu đọc từ tài liệu nguồn của dự án. Trạng thái: nguồn chưa kiểm tra. Không phải bản sao tài liệu gốc.
+Giấy phép xây dựng 1713/GPXD ngày 09/5/2023, trang 2: diện tích khu đất 12.030,52 m².
+Giấy phép xây dựng 1713/GPXD ngày 09/5/2023, trang 2: mật độ xây dựng khối đế 64,19%, khối tháp 37,4%; hệ số sử dụng đất 9,8 lần.
+Giấy phép xây dựng 1713/GPXD ngày 09/5/2023, trang 2: số tầng của công trình là 40 tầng, chiều cao 145 m, có 2 tầng hầm.
+Giấy phép xây dựng 1713/GPXD ngày 09/5/2023, trang 3: tháp T1 có tổng số căn hộ 305 căn; tầng 3 đến tầng 27 mỗi tầng 12 căn, tầng 28 có 5 căn.
+Giấy phép xây dựng 1713/GPXD ngày 09/5/2023, trang 4: tháp T2 có tổng số căn hộ 351 căn; tầng 3 có 7 căn, tầng 4 đến tầng 27 mỗi tầng 14 căn, tầng 28 có 8 căn.
+Giấy phép xây dựng 1713/GPXD ngày 09/5/2023, trang 4: tháp T3A có tổng số căn hộ 293 căn; mỗi tầng 8 căn, tầng 40 có 5 căn, tầng 20 không có căn hộ.
+Giấy phép xây dựng 1713/GPXD ngày 09/5/2023, trang 4: tháp T3B có tổng số căn hộ 293 căn; mỗi tầng 8 căn, tầng 40 có 5 căn, tầng 20 không có căn hộ.
+Giấy phép xây dựng 1713/GPXD ngày 09/5/2023, trang 4: toàn dự án có tổng số căn hộ 1.296 căn, diện tích các căn từ 31,96 m² đến 549 m².
+Giấy phép xây dựng 1713/GPXD ngày 09/5/2023, trang 4: tầng 20 nối tháp T3A và T3B, có gian lánh nạn 223,04 m² và không gian sinh hoạt cộng đồng 526,16 m².
+Hồ sơ N1, bảng tổng hợp: tổng số căn hộ 1.251 căn. Số này khác giấy phép xây dựng và chưa rõ lý do.
+Bản vẽ CAD Tang 3.dwg: mặt bằng tầng 3 của T1 có 12 căn, T2 có 7 căn, T3A có 8 căn, T3B có 8 căn.
+Số tờ bản đồ và số thửa địa chính: chưa xác minh, chờ bản đồ địa chính.

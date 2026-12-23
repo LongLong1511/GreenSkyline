@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra hồ sơ | Green Skyline 3D-GIS</title>
+<style>
+  :root{--ink:#1d2a27;--muted:#5d6b67;--line:#e2e8e5;--accent:#0f766e}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f6f5;color:var(--ink);font:14px/1.5 "Segoe UI",Roboto,Arial,sans-serif}
+  .in{max-width:1240px;margin:0 auto;padding:14px 24px}
+  h2{font-size:16px;margin:0 0 4px} h3{font-size:14px;margin:18px 0 6px}
+  a{color:var(--accent)} p{margin:0 0 10px;max-width:75ch}
+  .warn{background:#fff7e6;color:#7a4a00;border-bottom:1px solid #f5d6a0;font-weight:600;font-size:13px}
+  .warn .in{padding-top:7px;padding-bottom:7px}
+  section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:16px 0}
+  .muted{color:var(--muted);font-size:13px}
+  .pick{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  button,.up{font:inherit;border:1px solid #cbd5d1;background:#fff;border-radius:8px;padding:8px 12px;cursor:pointer;color:var(--ink)}
+  button.on{border-color:var(--accent);background:#e6f4f1;font-weight:600}
+  button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+  button:focus-visible,.up:focus-within,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .up{display:inline-block;position:relative;margin:0 8px 6px 0}
+  .up input{position:absolute;opacity:0;width:1px;height:1px}
+  .tw{overflow-x:auto} table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);padding:6px 10px 6px 0;white-space:nowrap}
+  td{border-bottom:1px solid #f0f3f2;padding:7px 10px 7px 0;vertical-align:top}
+  .conflict{color:#be123c;font-weight:600}.missing{color:#a16207;font-weight:600}.note{color:var(--muted)}
+  .ask{display:flex;gap:8px;margin:10px 0} .ask input{flex:1;min-width:0;font:inherit;padding:8px 10px;border:1px solid #cbd5d1;border-radius:8px}
+  .page section{padding:22px 24px}.page section h2{font-size:21px;margin-bottom:8px}.page section h3{margin:22px 0 8px}.page section p{margin-bottom:12px}.page section table{min-width:680px;font-size:14px}
+  blockquote{margin:8px 0;padding:8px 12px;background:#f4f8f7;border-radius:8px} blockquote div{font-size:12px;color:var(--muted)}
+</style>
+<link rel="icon" href="img/bieu_tuong.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="gs-site.css?v=ql16">
+</head>
+<body class="page">
+<header id="site-head"></header>
+<div class="head2"><div class="wrap"><h1>Kiểm tra hồ sơ</h1><p class="lead">Tìm giấy tờ thiếu và thông tin không khớp trong bộ hồ sơ mô phỏng.</p></div></div>
+<div class="warn"><div class="in">MÔ PHỎNG – KHÔNG CÓ GIÁ TRỊ PHÁP LÝ</div></div>
+<main class="in" id="noi-dung">
+<section>
+  <h2>Kiểm tra bộ hồ sơ</h2>
+  <p class="muted">Trang này trích trường theo nhãn có sẵn và so bằng 10 quy tắc cố định. Chưa có mô hình AI nào chạy ở đây. Kết quả chỉ nêu chỗ thiếu hoặc mâu thuẫn để cán bộ xem lại, không kết luận về pháp lý hay quyền sở hữu.</p>
+  <div class="pick" id="pick"></div>
+  <label class="up">Tải tệp mô phỏng của bạn (.txt)<input type="file" id="up" multiple accept=".txt"></label>
+  <span class="muted">Tệp chỉ đọc trong trình duyệt, không gửi đi đâu. Đừng dùng hồ sơ thật.</span>
+  <div id="res" aria-live="polite"></div>
+</section>
+<section>
+  <h2>Hỏi về tài liệu</h2>
+  <p class="muted">Chế độ mock: tìm theo từ khóa trong bộ tham chiếu và hồ sơ đang chọn, rồi trích nguyên dòng tìm được. Chưa nạp văn bản pháp luật nên câu hỏi về luật sẽ không có căn cứ.</p>
+  <form class="ask" id="ask"><input id="q" placeholder="Ví dụ: Tháp T2 có bao nhiêu căn?" aria-label="Câu hỏi"><button class="pri">Hỏi</button></form>
+  <div id="ans" aria-live="polite"></div>
+</section>
+</main>
+<footer id="site-foot"></footer>
+<script src="gs-site.js?v=ql16"></script>
+<script src="gs-registry.js?v=ql16"></script>
+<script src="gs-data.js?v=ql16"></script>
+<script src="gs-precheck.js?v=ql16"></script>
+<script src="gs-dossiers.js?v=ql16"></script>
+<script>
+const P = GSPrecheck, G = GSData, D = GSDossiers, esc = D.esc, $ = id => document.getElementById(id);
+const LV = { conflict: "Mâu thuẫn", missing: "Thiếu", note: "Lưu ý" };
+let data = { list: [], refs: [] }, cur = null;
+function show(it) {
+  cur = it; const r = it.result, u = G.BYID.get(it.unit_id), cnt = l => r.findings.filter(f => f.level === l).length;
+  document.querySelectorAll("#pick button").forEach(b => b.classList.toggle("on", b.dataset.id === it.dossier_id));
+  const rows = r.findings.map(f => `<tr><td class="${f.level}">${LV[f.level]}</td><td>${esc(f.message)}</td><td>${f.document ? esc(f.document) + (f.line ? ", dòng " + f.line : "") : "Cả bộ"}</td><td>${esc(f.checked_against)}</td><td title="${esc(P.RULES[f.rule])}">${f.rule}</td></tr>`).join("");
+  const keys = Object.keys(P.FIELD_NAMES).filter(k => k !== "watermark" && it.docs.some(d => d.fields[k]));
+  $("res").innerHTML = `<h3>${esc(it.title)} ${D.dossierBadge(r.status)}</h3>
+    <p>${cnt("missing")} mục thiếu, ${cnt("conflict")} mâu thuẫn, ${cnt("note")} lưu ý. Căn: ${u ? `<a href="mo-hinh.html#${u.code}">${esc(u.unit_id)}</a>` : esc(it.unit_id || "không xác định")}. Bộ quy tắc ${esc(r.ruleset)}.</p>
+    <div class="tw"><table><thead><tr><th>Mức</th><th>Nội dung</th><th>Vị trí</th><th>So với</th><th>Quy tắc</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <h3>Trường đã trích</h3>
+    <div class="tw"><table><thead><tr><th>Trường</th>${it.docs.map(d => `<th>${esc(d.name)}</th>`).join("")}</tr></thead><tbody>
+    ${keys.map(k => `<tr><td>${P.FIELD_NAMES[k]}</td>${it.docs.map(d => `<td>${d.fields[k] ? esc(d.fields[k].value) + ` <span class="muted">dòng ${d.fields[k].line}</span>` : '<span class="muted">không có</span>'}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+D.ready.then(x => {
+  data = x;
+  $("pick").innerHTML = x.list.map(d => `<button type="button" data-id="${esc(d.dossier_id)}">${esc(d.title)}</button>`).join("");
+  $("pick").onclick = e => { const b = e.target.closest("button"); if (b) { history.replaceState(null, "", "#" + b.dataset.id); show(x.list.find(d => d.dossier_id === b.dataset.id)); } };
+  const go = () => { const id = decodeURIComponent(location.hash.slice(1)); show(x.list.find(d => d.dossier_id === id) || x.list[0]); };
+  addEventListener("hashchange", go); go();
+}).catch(() => { $("res").innerHTML = "<p>Không nạp được bộ hồ sơ mô phỏng. Hãy mở trang qua máy chủ web, không mở trực tiếp bằng file://.</p>"; });
+$("up").onchange = async e => {
+  const fs = Array.from(e.target.files); if (!fs.length) return;
+  const docs = await Promise.all(fs.map(async f => P.extract(f.name, await f.text())));
+  show({ dossier_id: "", title: "Tệp bạn tải lên", docs, unit_id: P.subject(docs), result: P.check(docs, D.reg) }); e.target.value = "";
+};
+$("ask").onsubmit = e => {
+  e.preventDefault(); const q = $("q").value.trim(); if (!q) return;
+  const corpus = data.refs.concat(cur ? cur.docs.map(d => ({ title: d.name, lines: d.lines })) : []), hit = P.ask(q, corpus);
+  $("ans").innerHTML = hit.length ? hit.map(h => `<blockquote>${esc(h.text)}<div>${esc(h.title)}, dòng ${h.line}</div></blockquote>`).join("") : "<p>Chưa tìm thấy căn cứ trong bộ tham chiếu.</p>";
+};
+</script>
+</body>
+</html>

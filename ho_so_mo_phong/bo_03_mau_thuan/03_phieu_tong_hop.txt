@@ -1,0 +1,18 @@
+MÔ PHỎNG – KHÔNG CÓ GIÁ TRỊ PHÁP LÝ
+
+Loại tài liệu: Phiếu tổng hợp dữ liệu căn (mô phỏng)
+Mã tài liệu: SIM-03-TH
+Mã hồ sơ: SIM-HS-03
+Mã dự án: GSL-PROJ-001
+Mã tòa: GSL-T2
+Tầng: 3
+Số căn: 03
+Mã căn: GSL-T2-F03-U0304
+Diện tích tim tường (m2): 63,0
+Nguồn bản vẽ: SRC-CAD-T3
+Số tờ bản đồ: (chưa xác minh)
+Số thửa: (chưa xác minh)
+
+Nội dung: Bản ghi tổng hợp phục vụ quản lý. Không phải Giấy chứng nhận.
+
+MÔ PHỎNG – KHÔNG CÓ GIÁ TRỊ PHÁP LÝ

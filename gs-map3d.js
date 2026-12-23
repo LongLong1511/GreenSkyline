@@ -1,12 +1,15 @@
-/* Green Skyline trên bản đồ 3D (MapLibre): dùng được trong LAND/index.php (map3d.js) hoặc trang độc lập map.html
-   Được map3d.js nạp tự động sau khi nền 3D tải xong. Cần gs-data.js nạp trước.
-   - 4 toà dựng theo từng tầng (fill-extrusion), di chuột sáng tầng, bấm tầng để "mổ" toà và hiện từng căn.
-   - Bấm căn: xem thông tin, đổi trạng thái nhanh, mở trình xem 3D chi tiết (greenskyline/index.html) trong khung nổi.
+/* Green Skyline trên bản đồ 3D (MapLibre): dùng được trong LAND/index.php (map3d.js) (trang map.html của website dùng bản đồ 2D, không dùng tệp này)
+   Được map3d.js nạp tự động sau khi nền 3D tải xong. Cần nạp trước: gs-registry.js, gs-data.js, gs-precheck.js, gs-dossiers.js, gs-cadastre.js, gs-explorer.js.
+   Lựa chọn tòa/tầng/căn nằm ở gs-explorer.js; tệp này chỉ vẽ lại theo lựa chọn đó.
+   - 4 tòa dựng theo từng tầng (fill-extrusion), di chuột sáng tầng, bấm tầng để "mổ" tòa và hiện từng căn.
+   - Bấm căn (tầng 3): xem nguồn, trạng thái dữ liệu, hồ sơ mô phỏng, mở trình xem 3D chi tiết (greenskyline/mo-hinh.html) trong khung nổi.
    - Nút điều khiển: bay tới dự án, ghim lại vị trí / xoay khu đất cho khớp nền bản đồ. */
 (function () {
     "use strict";
-    const G = window.GSData;
-    const BASE = window.GS_BASE != null ? window.GS_BASE : "greenskyline/"; // thư mục chứa index.html (trình xem) tính từ trang bản đồ
+    const G = window.GSData, DS = window.GSDossiers, X = window.GSExplorer;
+    const PUB = /[?&]xem=congkhai/.test(location.search); // chế độ công khai: ẩn thông tin căn và hồ sơ trên giao diện
+    const L_PF = "gs-parcel-fill", L_PL = "gs-parcel-line", SRC_P = "gs-parcel";
+    const BASE = window.GS_BASE != null ? window.GS_BASE : "greenskyline/"; // thư mục chứa mo-hinh.html (trình xem) tính từ trang bản đồ
     const SRC = "gs-src", SRC_GHOST = "gs-ghost-src";
     const L_BODY = "gs-body", L_GHOST = "gs-ghost";
 
@@ -24,15 +27,15 @@
     function hasTowerFeature(list) {
         return (list || []).find(function (f) { const k = f.properties && f.properties.kind; return k === "floor" || k === "unit"; }) || (list || [])[0];
     }
-    function count(list) {
-        const c = { avail: 0, hold: 0, sold: 0 };
-        list.forEach(function (u) { c[u.status]++; });
-        return c;
-    }
-    function reloadData() {
-        G.UNITS.length = 0; G.BYFLOOR.clear(); G.BYCODE.clear(); G.buildData();
-    }
     function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+    function bridgeRing() { // chân cầu nối tầng 20 trong khung khu đất
+        const a = towerById("T3A"), b = towerById("T3B");
+        const ext = function (t, ux, uz) { const c = Math.cos(t.rot), s = Math.sin(t.rot); let m = 0; t.outline.forEach(function (p) { m = Math.max(m, (p[0] * c + p[1] * s) * ux + (-p[0] * s + p[1] * c) * uz); }); return m; };
+        const ddx = b.pos[0] - a.pos[0], ddz = b.pos[1] - a.pos[1], D = Math.hypot(ddx, ddz), ux = ddx / D, uz = ddz / D;
+        const s0 = ext(a, ux, uz) - 0.5, s1 = D - ext(b, -ux, -uz) + 0.5;
+        return [[s0, -4.5], [s1, -4.5], [s1, 4.5], [s0, 4.5]].map(function (q) { return [a.pos[0] + ux * q[0] - uz * q[1], a.pos[1] + uz * q[0] + ux * q[1]]; });
+    }
 
     /* ---------- Dựng GeoJSON ---------- */
     function feature(id, ring, base, top, color, props) {
@@ -42,6 +45,8 @@
             properties: Object.assign({ base: base, top: top, color: color }, props)
         };
     }
+    // tầng cắt của từng tòa: tòa đang chọn cắt tại tầng đang chọn, các tòa khác chỉ còn bóng mờ để không che
+    function cutOf(t) { return !sel.tower ? null : t.id === sel.tower ? sel.floor : 2; }
     function buildGeo() {
         const site = G.getSite();
         const body = [], ghost = [];
@@ -94,9 +99,9 @@
             const ring = G.polyRing(t, O, site);
             const slabRing = G.polyRing(t, G.offsetPoly(O, 0.35), site);
             const glassRing = G.polyRing(t, G.offsetPoly(O, -0.25), site);
-            const cut = sel.tower === t.id ? sel.floor : null;
+            const cut = cutOf(t);
             const y3 = G.floorY(3, t), baseO = G.offsetPoly(O, 0.15);
-            body.push(feature(id++, G.polyRing(t, baseO, site), 0, y3, "#ece6da", { kind: "podium", tower: t.id })); // tầng 1–2 của toà: cùng mặt đứng shophouse
+            body.push(feature(id++, G.polyRing(t, baseO, site), 0, y3, "#ece6da", { kind: "podium", tower: t.id })); // tầng 1–2 của tòa: cùng mặt đứng shophouse
             shopFrontT(t, baseO, y3);
             for (let f = 3; f <= t.floors; f++) {
                 const y = G.floorY(f, t), h = G.floorH(f, t);
@@ -122,7 +127,7 @@
         // ---- Chi tiết mặt ngoài (chỉ để nhìn, không bấm) ----
         const deco = function (ring, base, top, color) { body.push(feature(id++, ring, base, top, color, { kind: "deco" })); };
         G.TOWERS.forEach(function (t) {
-            const cut = sel.tower === t.id ? sel.floor : null;
+            const cut = cutOf(t);
             const y0 = G.floorY(4, t), y1 = cut ? G.floorY(cut, t) : G.floorY(t.floors - 2, t);
             if (y1 - y0 < 1) return;
             const O = t.outline, n = O.length, w = 0.6;
@@ -154,21 +159,20 @@
             }
         });
         // cầu nối tầng 20 T3A – T3B (giữa hai đầu hồi đối diện)
-        const a = towerById("T3A"), b = towerById("T3B");
-        const ext = function (t, ux, uz) { const c = Math.cos(t.rot), s = Math.sin(t.rot); let m = 0; t.outline.forEach(function (p) { m = Math.max(m, (p[0] * c + p[1] * s) * ux + (-p[0] * s + p[1] * c) * uz); }); return m; };
-        const ddx = b.pos[0] - a.pos[0], ddz = b.pos[1] - a.pos[1], D = Math.hypot(ddx, ddz), ux = ddx / D, uz = ddz / D;
-        const s0 = ext(a, ux, uz) - 0.5, s1 = D - ext(b, -ux, -uz) + 0.5, y20 = G.floorY(20, a);
-        const bp = [[s0, -4.5], [s1, -4.5], [s1, 4.5], [s0, 4.5]].map(function (q) { return [a.pos[0] + ux * q[0] - uz * q[1], a.pos[1] + uz * q[0] + ux * q[1]]; });
-        body.push(feature(id++, G.polyRing(null, bp, site), y20, y20 + G.floorH(20, a), "#8fd0c2", { kind: "bridge" }));
+        const y20 = G.floorY(20, towerById("T3A")), bp = bridgeRing();
+        const a = towerById("T3A");
+        const c20 = [cutOf(a), cutOf(towerById("T3B"))];
+        (c20.some(function (c) { return c && c < 20; }) ? ghost : body).push(feature(id++, G.polyRing(null, bp, site), y20, y20 + G.floorH(20, a), "#8fd0c2", { kind: "bridge" }));
 
         // tầng đang chọn: sàn + hành lang/lõi + từng căn (ranh căn theo CAD)
         if (sel.tower && sel.floor) {
             const t = towerById(sel.tower), f = sel.floor, y = G.floorY(f, t), h = G.floorH(f, t);
             body.push(feature(id++, G.polyRing(t, G.offsetPoly(t.outline, 0.5), site), y, y + 0.3, "#e3e7e5", { kind: "slab", tower: t.id, floor: f }));
             body.push(feature(id++, G.polyRing(t, t.outline, site), y + 0.3, y + 0.45, "#9aa5a2", { kind: "core", tower: t.id, floor: f }));
+            if (!G.hasPlan(f)) body.push(feature(id++, G.polyRing(t, t.outline, site), y + 0.45, y + h - 0.4, G.DATA_STATUS.MISSING.color, { kind: "noplan", tower: t.id, floor: f })); // chưa có mặt bằng
             (G.BYFLOOR.get(t.id + "|" + f) || []).forEach(function (u) {
                 body.push(feature(id++, G.polyRing(t, G.offsetPoly(u.poly, -0.15), site),
-                    y + 0.3, y + h - 0.4, u.code === sel.unit ? "#0ea5e9" : G.STATUS[u.status].color, { kind: "unit", code: u.code, tower: t.id, floor: f }));
+                    y + 0.3, y + h - 0.4, u.code === sel.unit ? "#0ea5e9" : (PUB ? "#8fb8c9" : G.unitStyle(u).color), { kind: "unit", code: u.code, tower: t.id, floor: f }));
             });
         }
         return {
@@ -209,13 +213,14 @@
             const firstExtr = layers.find(function (l) { return l.type === "fill-extrusion"; });
             const firstSymbol = layers.find(function (l) { return l.type === "symbol"; });
             map.addLayer({ id: L_SAT, type: "raster", source: SAT_SRC, paint: { "raster-fade-duration": 0 } }, (firstExtr || firstSymbol || {}).id);
+            ["gs-cad-fill", "gs-cad-line", L_PF, L_PL].forEach(function (k) { if (map.getLayer(k)) map.moveLayer(k, (firstExtr || firstSymbol || {}).id); }); // ranh thửa nằm trên ảnh vệ tinh
             const att = document.createElement("div");
             att.id = "gs-sat-attr"; att.textContent = "© Esri, Maxar, Earthstar Geographics";
             att.style.cssText = "position:absolute;right:8px;bottom:26px;font:9.5px Segoe UI,Arial;color:rgba(0,0,0,.55);z-index:2;pointer-events:none";
             map.getContainer().appendChild(att);
         });
     }
-    /* Lớp WebGL vẽ ảnh mặt bằng cảnh quan tầng 3 thành mặt phẳng ở cao độ sàn tầng 3, có kiểm tra độ sâu với các toà */
+    /* Lớp WebGL vẽ ảnh mặt bằng cảnh quan tầng 3 thành mặt phẳng ở cao độ sàn tầng 3, có kiểm tra độ sâu với các tòa */
     function makeDeckLayer() {
         let prog, buf, tex, ready = false, gl0 = null, origin = [0, 0, 0];
         const Y = G.floorY(3, G.TOWERS[0]) + 0.06;
@@ -283,6 +288,7 @@
         const g = buildGeo();
         map.getSource(SRC).setData(g.body);
         map.getSource(SRC_GHOST).setData(g.ghost);
+        if (map.getSource(SRC_F)) map.getSource(SRC_F).setData(footprints());
         hoverId = null;
     }
 
@@ -290,132 +296,26 @@
     function openPopup(lngLat, html) {
         if (popup) popup.remove();
         popup = new ml.Popup({ className: "gd-popup", maxWidth: "320px" }).setLngLat(lngLat).setHTML(html).addTo(map);
-        const el = popup.getElement();
-        el.querySelectorAll("[data-gs-open]").forEach(function (b) {
-            b.addEventListener("click", function () { openViewer(b.getAttribute("data-gs-open")); });
-        });
-        el.querySelectorAll("[data-gs-floor]").forEach(function (b) {
-            b.addEventListener("click", function () {
-                const p = b.getAttribute("data-gs-floor").split("|");
-                selectFloor(p[0], +p[1], lngLat);
-            });
-        });
-        const st = el.querySelector("[data-gs-status]");
-        if (st) st.addEventListener("change", function () {
-            const u = G.BYCODE.get(st.getAttribute("data-gs-status"));
-            u.status = st.value; G.saveUnit(u); refresh();
-            openPopup(lngLat, unitHtml(u));
-        });
-        const clr = el.querySelector("[data-gs-clear]");
-        if (clr) clr.addEventListener("click", clearSelection);
-    }
-    const btn = 'style="margin-top:8px;margin-right:6px;padding:5px 10px;border-radius:6px;border:1px solid #0f766e;background:#0f766e;color:#fff;cursor:pointer;font-size:12px"';
-    const btn2 = 'style="margin-top:8px;padding:5px 10px;border-radius:6px;border:1px solid #cbd5d1;background:#fff;color:#1d2a27;cursor:pointer;font-size:12px"';
-    function floorHtml(t, f) {
-        const list = G.BYFLOOR.get(t.id + "|" + f) || [];
-        const c = count(list);
-        const cells = list.map(function (u) {
-            return '<span title="' + u.code + " · " + u.type + " · " + G.STATUS[u.status].label + '" style="display:inline-block;width:18px;height:12px;margin:1px;border-radius:2px;background:' + G.STATUS[u.status].color + '"></span>';
-        }).join("");
-        return '<div style="font-size:13px"><b style="font-size:15px">Green Skyline · ' + t.id + " · Tầng " + f + "</b>" +
-            '<div style="margin:6px 0">' + cells + "</div>" +
-            "Còn trống <b>" + c.avail + "</b> · Giữ chỗ <b>" + c.hold + "</b> · Đã bán <b>" + c.sold + "</b> / " + list.length + " căn" +
-            "<div><button " + btn + ' data-gs-open="' + t.id + "-" + f + '">Xem 3D chi tiết tầng</button>' +
-            "<button " + btn2 + " data-gs-clear>Bỏ chọn</button></div></div>";
-    }
-    function unitHtml(u) {
-        const opts = Object.keys(G.STATUS).map(function (k) {
-            return '<option value="' + k + '"' + (k === u.status ? " selected" : "") + ">" + G.STATUS[k].label + "</option>";
-        }).join("");
-        return '<div style="font-size:13px;line-height:1.55"><b style="font-size:15px">' + u.code + "</b> " +
-            '<span style="background:' + G.STATUS[u.status].color + ';color:#fff;border-radius:9px;padding:1px 7px;font-size:11px">' + G.STATUS[u.status].label + "</span><br>" +
-            "Loại: <b>" + u.type + "</b>" + (u.corner ? " · căn góc" : "") + "<br>" +
-            "DT tim tường: " + u.gross.toLocaleString("vi-VN") + " m² · thông thủy ~" + u.net.toLocaleString("vi-VN") + " m²<br>" +
-            "Hướng: " + u.huong + "<br>Giá tham khảo: ~" + u.price.toLocaleString("vi-VN") + " tỷ" +
-            (u.owner ? "<br>Khách: " + esc(u.owner) : "") +
-            '<div style="margin-top:6px">Trạng thái: <select data-gs-status="' + u.code + '" style="font-size:12px;padding:2px 4px">' + opts + "</select></div>" +
-            "<div><button " + btn + ' data-gs-open="' + u.code + '">Mở chi tiết</button>' +
-            "<button " + btn2 + ' data-gs-floor="' + u.tower + "|" + u.floor + '">Cả tầng ' + u.floor + "</button></div></div>";
     }
 
-    /* ---------- Chọn tầng / căn ---------- */
-    function selectFloor(towerId, f, lngLat) {
-        const t = towerById(towerId);
-        if (G.floorKind(t, f) !== "res") {
-            const k = G.floorKind(t, f);
-            openPopup(lngLat, '<div style="font-size:13px"><b>' + t.id + " · Tầng " + f + "</b><br>" +
-                (k === "amenity" ? "Tầng tiện ích: hồ bơi, gym, spa" : "Sky Garden, cầu nối T3A–T3B, khu lánh nạn") + "</div>");
-            return;
-        }
-        sel.tower = towerId; sel.floor = f; sel.unit = null;
+    /* ---------- Nhận lựa chọn từ khung chung (gs-explorer.js) ---------- */
+    function applyState(s, o) {
+        const same = sel.tower === s.tower && sel.floor === s.floor && sel.unit === s.unit;
+        sel.tower = s.tower; sel.floor = s.floor; sel.unit = s.unit;
         if (popup) { popup.remove(); popup = null; }
-        refresh(); showPlan(); updatePanel();
-    }
-    function selectUnit(code) {
-        const u = G.BYCODE.get(code); if (!u) return;
-        sel.tower = u.tower; sel.floor = u.floor; sel.unit = code;
-        if (popup) { popup.remove(); popup = null; }
-        refresh(); showPlan(); updatePanel();
-    }
-    function clearSelection() {
-        sel.tower = null; sel.floor = null; sel.unit = null;
-        if (popup) { popup.remove(); popup = null; }
-        refresh(); showPlan(); updatePanel();
-    }
-    function stepFloor(dir) {
-        const t = towerById(sel.tower);
-        for (let f = sel.floor + dir; f >= 3 && f <= t.floors; f += dir) {
-            if (G.floorKind(t, f) === "res") { selectFloor(t.id, f); return; }
-        }
-    }
-
-    /* ---------- Khung mặt bằng tầng ---------- */
-    function showPlan() {
-        let el = document.getElementById("gs-plan");
-        if (!sel.floor) { if (el) el.style.display = "none"; return; }
-        if (!el) {
-            el = document.createElement("div");
-            el.id = "gs-plan";
-            el.style.cssText = "position:absolute;right:10px;top:110px;width:min(480px,calc(100% - 20px));max-height:calc(100% - 130px);overflow:auto;background:#fff;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.2);z-index:5;font:13px 'Segoe UI',Arial,sans-serif;color:#1d2a27";
-            map.getContainer().appendChild(el);
-            ["mousedown", "wheel", "touchstart", "dblclick"].forEach(function (ev) { el.addEventListener(ev, function (e) { e.stopPropagation(); }); });
-        }
-        const t = towerById(sel.tower), f = sel.floor, list = G.BYFLOOR.get(t.id + "|" + f) || [], c = count(list);
-        const nav = 'style="border:1px solid #cbd5d1;background:#fff;border-radius:6px;width:28px;height:28px;cursor:pointer;font-size:13px"';
-        const u = sel.unit && G.BYCODE.get(sel.unit);
-        el.style.display = "block";
-        el.innerHTML =
-            '<div style="display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid #e2e8e5">' +
-            '<div style="flex:1"><b style="font-size:15px">Mặt bằng ' + t.id + " · Tầng " + f + "</b>" +
-            '<div style="font-size:12px;color:#6b7a76">' + list.length + " căn · còn trống <b style=\"color:#16a34a\">" + c.avail + "</b> · giữ chỗ <b style=\"color:#d97706\">" + c.hold + "</b> · đã bán <b style=\"color:#dc2626\">" + c.sold + "</b></div></div>" +
-            "<button " + nav + ' data-a="up" title="Tầng trên">▲</button><button ' + nav + ' data-a="down" title="Tầng dưới">▼</button>' +
-            "<button " + nav + ' data-a="close" title="Đóng">×</button></div>' +
-            '<div style="padding:8px 10px 2px">' + G.floorPlanSVG(t.id, f, { width: 460, maxHeight: 400, selected: sel.unit }) + "</div>" +
-            '<div style="display:flex;gap:12px;padding:0 12px 8px;font-size:12px;color:#55615e">' +
-            Object.keys(G.STATUS).map(function (k) { return '<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:' + G.STATUS[k].color + '"></span> ' + G.STATUS[k].label + "</span>"; }).join("") +
-            '<span style="margin-left:auto">Bấm vào căn để xem</span></div>' +
-            '<div style="border-top:1px solid #e2e8e5;padding:10px 12px">' +
-            (u ? unitHtml(u) : "<button " + btn + ' data-gs-open="' + t.id + "-" + f + '">Xem 3D chi tiết tầng</button>') + "</div>";
-        el.querySelectorAll(".gs-unit").forEach(function (g) {
-            g.addEventListener("click", function () { selectUnit(g.getAttribute("data-code")); });
-        });
-        el.querySelector('[data-a="up"]').onclick = function () { stepFloor(1); };
-        el.querySelector('[data-a="down"]').onclick = function () { stepFloor(-1); };
-        el.querySelector('[data-a="close"]').onclick = clearSelection;
-        bindActions(el, showPlan);
-    }
-    function bindActions(el, after) {
-        el.querySelectorAll("[data-gs-open]").forEach(function (b) {
-            b.addEventListener("click", function () { openViewer(b.getAttribute("data-gs-open")); });
-        });
-        el.querySelectorAll("[data-gs-floor]").forEach(function (b) {
-            b.addEventListener("click", function () { const p = b.getAttribute("data-gs-floor").split("|"); selectFloor(p[0], +p[1]); });
-        });
-        const st = el.querySelector("[data-gs-status]");
-        if (st) st.addEventListener("change", function () {
-            const u = G.BYCODE.get(st.getAttribute("data-gs-status"));
-            u.status = st.value; G.saveUnit(u); refresh(); after();
-        });
+        if (!same) refresh();
+        pickAsset(s.tower ? G.REG.BUILDINGS[s.tower].building_id : s.asset);
+        if (s.asset && !s.tower && !flat) { setFlat(true, false); X.render(); }
+        if (!o.fly || !s.open) return;
+        const t = towerById(s.tower), i = X.inset(), pad = { top: 60, left: 0, right: i.right, bottom: i.bottom };
+        const c = t ? G.toLngLat(t.pos[0], t.pos[1], G.getSite()) : G.getSite().anchor;
+        const y = t && s.floor ? G.floorY(s.floor, t) : 0;
+        const view = flat ? { zoom: t ? 19.3 : 17.9, pitch: 0, bearing: 0 }
+            : s.floor ? { zoom: 18.9 - Math.min(1.2, y / 70), pitch: 52, bearing: -20 }
+            : { zoom: t ? 17.4 : 17, pitch: 60, bearing: -20 };
+        // tầng càng cao càng bị phối cảnh đẩy lên trên: hạ tâm xuống để tầng đang chọn vẫn nằm trong khung nhìn
+        const up = flat ? 0 : Math.min(map.getContainer().clientHeight * 0.3, y * 0.8 / (78271.5 * Math.cos(c[1] * Math.PI / 180) / Math.pow(2, view.zoom)));
+        map.flyTo(Object.assign({ center: c, padding: pad, offset: [0, up], duration: 1100 }, view));
     }
 
     /* ---------- Giao diện điện thoại ---------- */
@@ -424,7 +324,6 @@
         const st = document.createElement("style");
         st.id = "gs-mobile-css";
         st.textContent = "@media (max-width:640px){" +
-            "#gs-plan{left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-height:55%!important;border-radius:14px!important}" +
             ".gs-ovbox{width:100vw!important;height:100%!important;border-radius:0!important}" +
             ".gs-panel{min-width:0!important}.gs-panel button{padding:8px 10px!important;font-size:13px!important}" +
             "#gs-sat-attr{bottom:30px!important;font-size:8.5px!important}" +
@@ -432,36 +331,7 @@
         document.head.appendChild(st);
     }
 
-    /* ---------- Khung xem chi tiết (iframe) ---------- */
-    function openViewer(hash) {
-        let ov = document.getElementById("gs-viewer-overlay");
-        if (!ov) {
-            ov = document.createElement("div");
-            ov.id = "gs-viewer-overlay";
-            ov.style.cssText = "position:fixed;inset:0;background:rgba(15,23,21,.55);z-index:10000;display:flex;align-items:center;justify-content:center";
-            ov.innerHTML = '<div class="gs-ovbox" style="position:relative;width:min(1400px,96vw);height:92vh;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)">' +
-                '<button id="gs-viewer-close" title="Đóng" style="position:absolute;right:10px;top:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:none;background:#1d2a27;color:#fff;font-size:20px;cursor:pointer">×</button>' +
-                '<iframe id="gs-viewer-frame" style="width:100%;height:100%;border:0"></iframe></div>';
-            document.body.appendChild(ov);
-            ov.addEventListener("click", function (e) { if (e.target === ov) closeViewer(); });
-            document.getElementById("gs-viewer-close").onclick = closeViewer;
-        }
-        document.getElementById("gs-viewer-frame").src = BASE + "index.html#" + encodeURIComponent(hash);
-        ov.style.display = "flex";
-    }
-    function closeViewer() {
-        const ov = document.getElementById("gs-viewer-overlay");
-        if (ov) ov.style.display = "none";
-        reloadData(); refresh(); showPlan();
-    }
-
     /* ---------- Bảng điều khiển trên bản đồ 3D ---------- */
-    function updatePanel() {
-        if (!panel) return;
-        const info = panel.querySelector("[data-gs-sel]");
-        info.textContent = sel.floor ? sel.tower + " · tầng " + sel.floor : "";
-        info.style.display = sel.floor ? "block" : "none";
-    }
     function makePanel() {
         const ctl = {
             onAdd: function () {
@@ -472,9 +342,12 @@
                 panel.innerHTML =
                     '<div style="font-weight:700;color:#0f766e;padding:2px 8px 4px">Green Skyline 3D</div>' +
                     "<button " + b + ' data-a="fly">Bay tới dự án</button>' +
-                    "<button " + b + ' data-a="viewer">Mở trình xem chi tiết</button>' +
-                    "<button " + b + ' data-a="clear">Bỏ chọn tầng</button>' +
-                    '<div data-gs-sel style="display:none;padding:2px 8px;color:#6b7a76"></div>' +
+                    "<button " + b + ' data-a="land">Xem tòa, tầng, căn</button>' +
+                    "<button " + b + ' data-a="viewer">Mô hình 3D chi tiết</button>' +
+                    "<button " + b.replace("display:block", "display:none") + ' data-a="cad">Hiện thửa xung quanh</button>' +
+                    (PUB ? "" : "<button " + b + ' data-a="precheck">Kiểm tra hồ sơ</button>') +
+                    '<div data-gs-parcel style="padding:4px 8px;margin-top:2px;border-top:1px solid #e2e8e5;color:#6b7a76;max-width:190px;line-height:1.35">Thửa đất: chưa có ranh đã xác minh</div>' +
+                    '<details data-gs-legend style="display:none;padding:2px 8px;max-width:210px"><summary style="cursor:pointer;color:#6b7a76">Chú giải loại đất</summary>' + (window.GSCadastre ? window.GSCadastre.legend() : "") + '</details>' +
                     '<details style="padding:2px 8px"><summary style="cursor:pointer;color:#6b7a76">Chỉnh vị trí</summary>' +
                     "<button " + b + ' data-a="pin" title="Đặt tâm khu đất vào tâm bản đồ hiện tại">Ghim tại tâm bản đồ</button>' +
                     '<div style="display:flex;gap:4px">' +
@@ -484,9 +357,11 @@
                     const a = e.target.getAttribute && e.target.getAttribute("data-a");
                     if (!a) return;
                     const s = G.getSite();
-                    if (a === "fly") flyTo();
-                    else if (a === "viewer") openViewer(sel.floor ? sel.tower + "-" + sel.floor : "");
-                    else if (a === "clear") clearSelection();
+                    if (a === "fly") { if (flat) setFlat(false, false); flyTo(); }
+                    else if (a === "viewer") X.viewer(sel.unit || (sel.floor ? sel.tower + "-" + sel.floor : sel.tower || ""));
+                    else if (a === "land") X.go({});
+                    else if (a === "cad") { cadOn = !cadShown(); applyCad(); }
+                    else if (a === "precheck") location.href = BASE + "tien-kiem.html";
                     else if (a === "pin") { const c = map.getCenter(); s.anchor = [c.lng, c.lat]; G.setSite(s); refresh(); }
                     else if (a === "rotL" || a === "rotR") { s.bearing = ((s.bearing + (a === "rotR" ? 5 : -5)) + 360) % 360; G.setSite(s); refresh(); }
                     else if (a === "resetSite") { localStorage.removeItem("gs3d-site-v2"); refresh(); }
@@ -497,6 +372,116 @@
         };
         map.addControl(ctl, "top-left");
     }
+    /* ---------- Chế độ 2D: ẩn khối 3D, vẽ ranh thửa và chân đế công trình trên mặt phẳng ---------- */
+    const SRC_F = "gs-foot", FLAT_LAYERS = ["gs-foot-fill", "gs-foot-line", "gs-foot-label", "gs-foot-hl"];
+    let flat = false;
+    function footprints() {
+        const site = G.getSite(), fs = [];
+        const add = function (ring, p) { fs.push({ type: "Feature", properties: p, geometry: { type: "Polygon", coordinates: [ring] } }); };
+        (G.PODIUM_POLY || []).forEach(function (P) { add(G.polyRing(null, P.outer, site), { kind: "podium", asset: "GSL-DE", color: "#d6cfc0" }); });
+        (G.BLOCKS || []).forEach(function (b) { add(G.rectRing(null, b.rect[0], b.rect[2], b.rect[1], b.rect[3], site), { kind: "asset", asset: "GSL-KT", color: "#e0a458" }); });
+        add(G.polyRing(null, bridgeRing(), site), { kind: "asset", asset: "GSL-CN20", color: "#8fd0c2" });
+        G.TOWERS.forEach(function (t) {
+            add(G.polyRing(t, t.outline, site), { kind: "tower", asset: G.REG.BUILDINGS[t.id].building_id, tower: t.id, color: "#5b8fb0" });
+            const units = sel.tower === t.id && sel.floor ? G.BYFLOOR.get(t.id + "|" + sel.floor) || [] : [];
+            units.forEach(function (u) {
+                const ring = G.polyRing(t, u.poly, site), c = G.towerToSite(t, u.c[0], u.c[1]);
+                add(ring, { kind: "unit", code: u.code, color: u.code === sel.unit ? "#0ea5e9" : "#d3ebf4" });
+                if (!PUB) fs.push({ type: "Feature", properties: { label: G.pad(u.no), size: 12 }, geometry: { type: "Point", coordinates: G.toLngLat(c[0], c[1], site) } });
+            });
+            if (!units.length) fs.push({ type: "Feature", properties: { label: t.id + (sel.tower === t.id && sel.floor ? "\nTầng " + sel.floor : "") }, geometry: { type: "Point", coordinates: G.toLngLat(t.pos[0], t.pos[1], site) } });
+        });
+        return { type: "FeatureCollection", features: fs };
+    }
+    function addFootprints() {
+        const poly = ["==", ["geometry-type"], "Polygon"], off = { visibility: "none" };
+        map.addSource(SRC_F, { type: "geojson", data: footprints() });
+        map.addLayer({ id: FLAT_LAYERS[0], type: "fill", source: SRC_F, filter: poly, layout: off, paint: { "fill-color": ["get", "color"], "fill-opacity": 0.85 } });
+        map.addLayer({ id: FLAT_LAYERS[1], type: "line", source: SRC_F, filter: poly, layout: off, paint: { "line-color": "#1f2a28", "line-width": 1.4 } });
+        map.addLayer({ id: FLAT_LAYERS[2], type: "symbol", source: SRC_F, filter: ["has", "label"], paint: { "text-color": "#ffffff", "text-halo-color": "#1f2a28", "text-halo-width": 1.4 },
+            layout: { visibility: "none", "text-field": ["get", "label"], "text-font": ["Noto Sans Bold"], "text-size": ["coalesce", ["get", "size"], 16], "text-allow-overlap": true } });
+        map.addLayer({ id: FLAT_LAYERS[3], type: "line", source: SRC_F, filter: ["==", ["get", "asset"], ""], layout: off, paint: { "line-color": "#f97316", "line-width": 4 } });
+        map.on("click", FLAT_LAYERS[0], function (e) {
+            const fs = e.features, f = fs.find(function (q) { return q.properties.kind === "unit"; }) || fs.find(function (q) { return q.properties.kind === "tower"; }) || fs[0], p = f.properties;
+            if (p.kind === "unit") X.go({ unit: p.code }); else if (p.kind === "tower") X.go({ tower: p.tower }); else X.go({ asset: p.asset });
+        });
+        map.on("pitchend", function () { if (flat && !map.isEasing() && map.getPitch() > 5) { setFlat(false, false); X.render(); } });
+    }
+    function setFlat(on, move) {
+        flat = on;
+        const vis = function (id, v) { if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", v ? "visible" : "none"); };
+        if (on) map.getSource(SRC_F).setData(footprints());
+        [L_BODY, L_GHOST, L_IMG].forEach(function (id) { vis(id, !on); });
+        FLAT_LAYERS.forEach(function (id) { vis(id, on); });
+        applyCad();
+        if (popup) { popup.remove(); popup = null; }
+        if (move) map.easeTo(on ? { center: G.getSite().anchor, zoom: 18, pitch: 0, bearing: 0 } : { zoom: 17.2, pitch: 60, bearing: -20 });
+    }
+
+    /* ---------- Lớp thửa đất 2D ----------
+       Đọc data/parcel.geojson (WGS84). Tệp rỗng thì chỉ báo "chưa có ranh". Thuộc tính cần có: parcel_id, map_sheet, parcel_no, source, source_version, data_status. */
+    /* ---------- Bản đồ thửa mô phỏng xung quanh (gs-cadastre.js) ----------
+       Mặc định hiện ở chế độ 2D và ẩn ở 3D; nút "Thửa xung quanh" bật tắt tay. */
+    const CAD = ["gs-cad-fill", "gs-cad-line", "gs-cad-label", "gs-cad-name"];
+    let cadOn = null;
+    const extr0 = {};
+    function cadShown() { return cadOn === null ? flat : cadOn; }
+    function applyCad() {
+        if (!map.getLayer(CAD[0])) return;
+        const on = cadShown();
+        CAD.forEach(function (id) { map.setLayoutProperty(id, "visibility", on ? "visible" : "none"); });
+        map.getStyle().layers.forEach(function (l) { // khối nhà nền che mất màu loại đất khi nhìn thẳng
+            if (l.type !== "fill-extrusion" || /^(gs-|nl)/.test(l.id)) return;
+            if (!(l.id in extr0)) extr0[l.id] = (l.layout && l.layout.visibility) || "visible";
+            map.setLayoutProperty(l.id, "visibility", on && flat ? "none" : extr0[l.id]);
+        });
+        if (map.getLayer(L_PF)) map.setPaintProperty(L_PF, "fill-opacity", on ? 0 : 0.18);
+        const b = panel && panel.querySelector('[data-a="cad"]'), g = panel && panel.querySelector("[data-gs-legend]");
+        if (b) b.textContent = on ? "Ẩn thửa xung quanh" : "Hiện thửa xung quanh";
+        if (g) g.style.display = on ? "block" : "none";
+    }
+    function loadCadastre() {
+        const C = window.GSCadastre; if (!C) return;
+        C.load().then(function (g) {
+            const before = (map.getStyle().layers.find(function (l) { return l.type === "fill-extrusion"; }) || {}).id, off = { visibility: "none" }, thua = ["==", ["get", "lop"], "thua"];
+            const col = ["match", ["get", "loai_dat"]]; Object.keys(C.TYPES).forEach(function (k) { col.push(k, C.color(k)); }); col.push("#ffffff");
+            const under = map.getLayer(L_PF) ? L_PF : before;
+            map.addSource("gs-cad", { type: "geojson", data: g, attribution: "Thửa mô phỏng" });
+            map.addLayer({ id: CAD[0], type: "fill", source: "gs-cad", layout: off, filter: ["in", ["get", "lop"], ["literal", ["thua", "giao_thong"]]], paint: { "fill-color": col, "fill-opacity": 0.95 } }, under);
+            map.addLayer({ id: CAD[1], type: "line", source: "gs-cad", layout: off, minzoom: 15.5, filter: ["!=", ["get", "lop"], "ten_duong"], paint: { "line-color": "#1a1a1a", "line-width": ["interpolate", ["linear"], ["zoom"], 16, 0.3, 19, 1] } }, under);
+            const txt = { "text-font": ["Noto Sans Regular"], "text-field": ["get", "nhan"], visibility: "none" }, halo = { "text-color": "#111", "text-halo-color": "rgba(255,255,255,.85)", "text-halo-width": 1.3 };
+            map.addLayer({ id: CAD[2], type: "symbol", source: "gs-cad", minzoom: 18.5, filter: ["all", thua, ["!", ["has", "ten"]]], layout: Object.assign({ "text-size": 10, "text-rotate": ["coalesce", ["get", "goc"], 0], "text-rotation-alignment": "map" }, txt), paint: halo });
+            map.addLayer({ id: CAD[3], type: "symbol", source: "gs-cad", minzoom: 16, filter: ["all", thua, ["has", "ten"], ["!=", ["get", "ma"], "SIM-PARCEL-001"]], layout: Object.assign({}, txt, { "text-size": 12, "text-font": ["Noto Sans Bold"] }), paint: halo });
+            map.on("click", CAD[0], function (e) {
+                if (isOwnClick(e)) return;
+                const f = C.find(e.lngLat.lng, e.lngLat.lat);
+                if (!f || f.properties.ma === "SIM-PARCEL-001") return; // thửa dự án có khung riêng
+                openPopup(e.lngLat, C.info(f));
+            });
+            const b = panel && panel.querySelector('[data-a="cad"]'); if (b) b.style.display = "block";
+            applyCad();
+        }).catch(function (e) { console.warn("Thửa mô phỏng:", e); });
+    }
+
+    function loadParcel() {
+        fetch(BASE + "data/parcel.geojson").then(function (r) { return r.ok ? r.json() : null; }).then(function (g) {
+            if (!g || !g.features || !g.features.length) return;
+            map.addSource(SRC_P, { type: "geojson", data: g });
+            const before = (map.getStyle().layers.find(function (l) { return l.type === "fill-extrusion"; }) || {}).id;
+            map.addLayer({ id: L_PF, type: "fill", source: SRC_P, paint: { "fill-color": "#facc15", "fill-opacity": 0.18 } }, before);
+            const sim = g.features.some(function (f) { return f.properties.data_status === "ASSUMED"; }); // thửa giả định: nét đứt màu tím
+            if (sim) map.setPaintProperty(L_PF, "fill-color", "#a855f7");
+            map.addLayer({ id: L_PL, type: "line", source: SRC_P, paint: Object.assign({ "line-color": sim ? "#a21caf" : "#dc2626", "line-width": 3 }, sim ? { "line-dasharray": [2, 1.2] } : {}) }, before);
+            const box = panel && panel.querySelector("[data-gs-parcel]"); if (box) box.textContent = sim ? "Thửa đất: ranh MÔ PHỎNG (nét đứt tím), bấm vào thửa để xem" : "Thửa đất: đã nạp " + g.features.length + " ranh, bấm vào thửa để xem";
+            map.on("click", L_PF, function (e) {
+                if (isOwnClick(e)) return;
+                if (flat && map.queryRenderedFeatures(e.point, { layers: [FLAT_LAYERS[0]] }).length) return;
+                X.go({});
+            });
+            applyCad();
+        }).catch(function () { });
+    }
+    function pickAsset(id) { if (map.getLayer(FLAT_LAYERS[3])) map.setFilter(FLAT_LAYERS[3], ["==", ["get", "asset"], id || ""]); }
     function flyTo() {
         const s = G.getSite();
         map.flyTo({ center: s.anchor, zoom: 17.2, pitch: 60, bearing: -20, duration: 1800 });
@@ -526,8 +511,9 @@
         });
         deckLayer = makeDeckLayer();
         map.addLayer(deckLayer);
-        makePanel();
-        // ánh sáng xiên để các mặt toà có độ tương phản (sáng / tối) rõ hơn
+        makePanel(); addFootprints(); loadParcel(); loadCadastre();
+        if (DS) DS.ready.then(refresh).catch(function () { });
+        // ánh sáng xiên để các mặt tòa có độ tương phản (sáng / tối) rõ hơn
         try { map.setLight({ anchor: "map", position: [1.4, 215, 35], color: "#fff8ee", intensity: 0.38 }); } catch (err) { }
         // ẩn 4 khối nhà Green Skyline có sẵn trên nền OSM để không chồng lên mô hình
         // (cả lớp của trang lẫn lớp "building-3d" có sẵn trong style OpenFreeMap)
@@ -545,21 +531,24 @@
             if (p.kind !== "floor" && p.kind !== "unit") { setHover(null); return; }
             setHover(f.id);
             map.getCanvas().style.cursor = "pointer";
-            map.getCanvas().title = p.kind === "unit" ? p.code : p.tower + " · tầng " + p.floor;
+            map.getCanvas().title = p.kind === "unit" && !PUB ? p.code : (sel.tower === p.tower ? p.tower + " · tầng " + p.floor : "Tòa " + p.tower + ": bấm để chọn tầng, căn");
         });
         map.on("mouseleave", L_BODY, function () { setHover(null); map.getCanvas().style.cursor = ""; map.getCanvas().title = ""; });
         map.on("click", L_BODY, function (e) {
             const f = hasTowerFeature(e.features);
             if (!f) return;
             const p = f.properties;
-            if (p.kind === "unit") selectUnit(p.code);
-            else if (p.kind === "floor") selectFloor(p.tower, p.floor, e.lngLat);
-            else if (p.kind === "podium") openPopup(e.lngLat, '<div style="font-size:13px"><b>Green Skyline · Khối đế</b><br>Tầng 1–2: thương mại, shophouse, nhà trẻ (sàn tầng 3 ở +9,9 m).<br>Tầng 3: sân cảnh quan, hồ bơi, nhà sinh hoạt cộng đồng.<br>2 tầng hầm đỗ xe.</div>');
-            else if (p.kind === "bridge") openPopup(e.lngLat, '<div style="font-size:13px"><b>Cầu nối tầng 20</b><br>Sky Garden nối T3A – T3B</div>');
+            if (p.kind === "unit") X.go({ unit: p.code });
+            // lần bấm đầu chọn tòa, khi đã ở trong tòa đó thì bấm tầng nào mở tầng đó
+            else if (p.kind === "floor") X.go(sel.tower === p.tower ? { tower: p.tower, floor: p.floor } : { tower: p.tower });
+            else if (p.kind === "podium") openPopup(e.lngLat, '<div style="font-size:13px"><b>Green Skyline · Khối đế</b><br>Tầng 1–2: căn hộ, thương mại, nhà trẻ (sàn tầng 3 ở +9,9 m).<br>Tầng 3: sân cảnh quan, hồ bơi, nhà sinh hoạt cộng đồng.<br>2 tầng hầm đỗ xe.</div>');
+            else if (p.kind === "bridge") openPopup(e.lngLat, '<div style="font-size:13px"><b>Cầu nối tầng 20</b><br>Nối T3A và T3B (GPXD 1713, trang 4)</div>');
         });
-        // trạng thái sửa trong trình xem riêng (tab khác) -> cập nhật bản đồ
+        // vị trí khu đất chỉnh ở tab khác -> cập nhật bản đồ
+        X.onChange(applyState);
+        if (X.state.open) applyState(X.state, { fly: true });
         window.addEventListener("storage", function (e) {
-            if (e.key === "gs3d-overrides" || e.key === "gs3d-site-v2") { reloadData(); refresh(); showPlan(); }
+            if (e.key === "gs3d-site-v2") refresh();
         });
     }
     function setHover(id) {
@@ -567,10 +556,10 @@
         hoverId = id;
         if (id !== null) map.setFeatureState({ source: SRC, id: id }, { hover: true });
     }
-    // map3d.js gọi hàm này để không mở popup thửa đất khi bấm vào toà nhà
+    // map3d.js gọi hàm này để không mở popup thửa đất khi bấm vào tòa nhà
     function isOwnClick(e) {
         return !!(map && map.getLayer(L_BODY) && map.queryRenderedFeatures(e.point, { layers: [L_BODY] }).length);
     }
 
-    window.GSMap3D = { getMap: function () { return map; }, selectFloor: selectFloor, selectUnit: selectUnit, attach: attach, isOwnClick: isOwnClick, flyTo: flyTo, openViewer: openViewer, refresh: refresh };
+    window.GSMap3D = { getMap: function () { return map; }, selectFloor: function (t, f) { X.go({ tower: t, floor: f }); }, selectUnit: function (c) { X.go({ unit: c }); }, isFlat: function () { return flat; }, setFlat: setFlat, attach: attach, isOwnClick: isOwnClick, flyTo: flyTo, refresh: refresh };
 })();

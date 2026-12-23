@@ -1,7 +1,5 @@
-import json, math, os, sys, itertools
+import json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-from shapely.geometry import Polygon
-from shapely.ops import unary_union
 
 sp = sys.argv[1]  # thư mục làm việc chứa cad/plan.js.txt và cad/deck_poly.json (đầu ra của extract_units.py, deck_mask.py)
 txt = open(sp + '/cad/plan.js.txt', encoding='utf-8').read()
@@ -40,32 +38,6 @@ blocks = [  # 2 khối căn hộ thấp trên sân tầng 3 (GPXD: cao 3,5 m và
     {'id': 'T7', 'rect': px2site(1470, 593) + px2site(1762, 905), 'y0': 10.6, 'h': 8.25},
 ]
 print('pos', {k: v['pos'] for k, v in data.items()}, 'deck', deck)
-
-# --- tầng mái: gộp căn liền kề thành N căn lớn (GPXD: T1 5 căn, T3A/T3B 5 căn) ---
-def merge_top(units, n):
-    polys = [Polygon(u['poly']).buffer(0) for u in units]
-    m = len(units); best = None
-    for start in range(m):
-        order = [(start + i) % m for i in range(m)]
-        for cuts in itertools.combinations(range(1, m), n - 1):
-            b = [0, *cuts, m]; groups = [order[b[i]:b[i+1]] for i in range(n)]
-            ok = True; areas = []
-            for g in groups:
-                un = unary_union([polys[i].buffer(0.2) for i in g]).buffer(-0.2)
-                if un.geom_type != 'Polygon': ok = False; break
-                areas.append(sum(units[i]['gross'] for i in g))
-            if not ok: continue
-            mean = sum(areas) / n; var = sum((a - mean) ** 2 for a in areas)
-            if best is None or var < best[0]: best = (var, groups)
-    out = []
-    for gi, g in enumerate(best[1]):
-        un = unary_union([polys[i].buffer(0.2) for i in g]).buffer(-0.2).simplify(0.05)
-        out.append({'no': gi + 1, 'gross': round(sum(units[i]['gross'] for i in g), 1), 'from': [units[i]['no'] for i in g],
-                    'poly': clean([[round(x, 2), round(y, 2)] for x, y in list(un.exterior.coords)[:-1]])})
-    return out
-for k, n in (('T1', 5), ('T3A', 5), ('T3B', 5)):
-    data[k]['top'] = merge_top(data[k]['units'], n)
-    print(k, [(t['from'], t['gross']) for t in data[k]['top']])
 
 dp = json.load(open(sp + '/cad/deck_poly.json'))
 # khối đế tầng 1–2 = vùng sàn tầng 3 (tách từ ảnh cảnh quan; ~7.860 m², GPXD: mật độ khối đế 64,19% ≈ 7.720 m²), lỗ = khoảng thông tầng trên đường nội bộ

@@ -1,0 +1,66 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "parcel_id": "SIM-PARCEL-001",
+    "project_id": "GSL-PROJ-001",
+    "map_sheet": null,
+    "parcel_no": null,
+    "area_m2": 12030.52,
+    "source": "Hình giả định dựng quanh 4 tòa, diện tích theo GPXD 1713 trang 2",
+    "source_version": "Mô phỏng 23/12/2026",
+    "data_status": "ASSUMED",
+    "note": "MÔ PHỎNG – KHÔNG CÓ GIÁ TRỊ PHÁP LÝ"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       106.7745906,
+       10.8881072
+      ],
+      [
+       106.7743257,
+       10.8885158
+      ],
+      [
+       106.7749575,
+       10.889134
+      ],
+      [
+       106.7753194,
+       10.888782
+      ],
+      [
+       106.775537,
+       10.8885669
+      ],
+      [
+       106.7755514,
+       10.8881953
+      ],
+      [
+       106.7753692,
+       10.8880151
+      ],
+      [
+       106.7749725,
+       10.887743
+      ],
+      [
+       106.7746804,
+       10.8880183
+      ],
+      [
+       106.7745906,
+       10.8881072
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+  "notice": "MÔ PHỎNG – KHÔNG CÓ GIÁ TRỊ PHÁP LÝ",
+  "dossiers": [
+    {
+      "dossier_id": "SIM-HS-01",
+      "title": "Bộ 1: đủ tài liệu và khớp",
+      "folder": "bo_01_day_du",
+      "files": [
+        "01_phieu_de_nghi.txt",
+        "02_trich_mat_bang.txt",
+        "03_phieu_tong_hop.txt"
+      ]
+    },
+    {
+      "dossier_id": "SIM-HS-02",
+      "title": "Bộ 2: thiếu tài liệu và thiếu trường",
+      "folder": "bo_02_thieu",
+      "files": [
+        "01_phieu_de_nghi.txt",
+        "02_phieu_tong_hop.txt"
+      ]
+    },
+    {
+      "dossier_id": "SIM-HS-03",
+      "title": "Bộ 3: mâu thuẫn mã căn và diện tích",
+      "folder": "bo_03_mau_thuan",
+      "files": [
+        "01_phieu_de_nghi.txt",
+        "02_trich_mat_bang.txt",
+        "03_phieu_tong_hop.txt"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Tóm tắt nguồn dự án",
+      "file": "tham_chieu/tom_tat_nguon_du_an.txt"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dữ liệu và phạm vi | Green Skyline 3D-GIS</title>
+<meta name="description" content="Nguồn dữ liệu, mức độ tin cậy và những vấn đề chưa xác minh của website Green Skyline 3D-GIS.">
+<link rel="icon" href="img/bieu_tuong.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="gs-site.css?v=ql16">
+<style>.iss{margin-top:22px;border-top:1px solid #b9c7c2}.iss div{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;padding:18px 0;border-bottom:1px solid var(--line)}@media(max-width:760px){.iss div{grid-template-columns:1fr;gap:6px}.src thead{display:none}.src tr{display:block;padding:14px 0;border-bottom:1px solid var(--line)}.src td{display:block;border:0;padding:3px 0}}
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:24px}.st b{display:block;padding-top:12px;border-top:4px solid var(--c)}.st span{color:var(--muted);font-size:15px}@media(max-width:900px){.st{grid-template-columns:1fr 1fr}}</style>
+</head>
+<body class="page">
+<header id="site-head"></header>
+<main id="noi-dung">
+<div class="head2"><div class="wrap"><h1>Dữ liệu và phạm vi</h1><p class="lead">Trang này cho biết số liệu lấy từ đâu, tin được đến mức nào và phần nào còn phải bổ sung.</p></div></div>
+<section class="band"><div class="wrap"><h2>Nguồn đang dùng</h2><div class="tw"><table class="src" style="margin-top:18px"><thead><tr><th>Nguồn</th><th>Phiên bản</th><th>Dùng để</th><th>Giới hạn</th></tr></thead><tbody id="src"></tbody></table></div></div></section>
+<section class="band alt"><div class="wrap"><h2>Cách ghi mức độ tin cậy</h2><div class="st" id="st"></div></div></section>
+<section class="band"><div class="wrap"><h2>Vấn đề chưa xác minh</h2><div class="iss" id="iss"></div></div></section>
+<section class="band alt"><div class="wrap"><h2>Thông tin cá nhân</h2><p class="lead">Website không lưu tên chủ sở hữu, số giấy tờ hay hồ sơ thật. Tệp bạn mở ở trang kiểm tra hồ sơ chỉ được đọc trong trình duyệt, không gửi đi nơi khác.</p></div></section>
+</main>
+<footer id="site-foot"></footer>
+<script src="gs-site.js?v=ql16"></script>
+<script src="gs-registry.js?v=ql16"></script>
+<script>
+(function () {
+const R = GSRegistry, $ = id => document.getElementById(id), d = { VERIFIED: "Đã so với tài liệu gốc và khớp.", SOURCE_UNREVIEWED: "Có tài liệu nhưng chưa so với bản được duyệt.", ASSUMED: "Tự dựng để chạy thử, không dùng làm căn cứ.", MISSING: "Chưa có tài liệu nên để trống." };
+$("src").innerHTML = Object.values(R.SOURCES).map(s => `<tr><td><b>${s.title}</b><div class="small">${s.kind}</div></td><td>${s.version}</td><td>${s.use}</td><td>${s.limit}</td></tr>`).join("");
+$("st").innerHTML = Object.keys(R.DATA_STATUS).map(k => `<div style="--c:${R.DATA_STATUS[k].color}"><b>${R.DATA_STATUS[k].label}</b><span>${d[k]}</span></div>`).join("");
+$("iss").innerHTML = R.ISSUES.map(i => `<div><h3>${i.title}</h3><p>${i.detail}</p></div>`).join("");
+})();
+</script>
+</body>
+</html>

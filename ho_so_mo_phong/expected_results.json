@@ -1,0 +1,107 @@
+{
+  "notice": "MÔ PHỎNG – KHÔNG CÓ GIÁ TRỊ PHÁP LÝ",
+  "ruleset": "0.1",
+  "results": [
+    {
+      "dossier_id": "SIM-HS-01",
+      "unit_id": "GSL-T1-F03-U0301",
+      "status": "pass",
+      "findings": [
+        {
+          "rule": "R09",
+          "level": "note",
+          "document": null,
+          "field": "parcel_no",
+          "checked_against": "project_register.json",
+          "why": "Số tờ, số thửa của dự án chưa xác minh"
+        }
+      ]
+    },
+    {
+      "dossier_id": "SIM-HS-02",
+      "unit_id": "GSL-T3A-F03-U0302",
+      "status": "missing",
+      "findings": [
+        {
+          "rule": "R01",
+          "level": "missing",
+          "document": null,
+          "field": "MAT_BANG",
+          "checked_against": "Danh mục thành phần hồ sơ",
+          "why": "Không có phiếu trích mặt bằng"
+        },
+        {
+          "rule": "R03",
+          "level": "missing",
+          "document": "SIM-02-DN",
+          "field": "building_id",
+          "checked_against": "Danh mục trường bắt buộc",
+          "why": "Phiếu đề nghị bỏ trống mã tòa"
+        },
+        {
+          "rule": "R03",
+          "level": "missing",
+          "document": "SIM-02-TH",
+          "field": "drawing_ref",
+          "checked_against": "Danh mục trường bắt buộc",
+          "why": "Phiếu tổng hợp không ghi nguồn bản vẽ"
+        },
+        {
+          "rule": "R09",
+          "level": "note",
+          "document": null,
+          "field": "parcel_no",
+          "checked_against": "project_register.json",
+          "why": "Số tờ, số thửa của dự án chưa xác minh"
+        }
+      ]
+    },
+    {
+      "dossier_id": "SIM-HS-03",
+      "unit_id": "GSL-T2-F03-U0303",
+      "status": "conflict",
+      "findings": [
+        {
+          "rule": "R07",
+          "level": "conflict",
+          "document": "SIM-03-MB",
+          "field": "area_m2",
+          "checked_against": "unit_register.csv",
+          "why": "Phiếu trích mặt bằng ghi 69,5 m², sổ căn 63 m²"
+        },
+        {
+          "rule": "R05",
+          "level": "conflict",
+          "document": "SIM-03-TH",
+          "field": "unit_no",
+          "checked_against": "unit_register.csv",
+          "why": "Số căn 03 nhưng mã căn là U0304"
+        },
+        {
+          "rule": "R07",
+          "level": "conflict",
+          "document": "SIM-03-TH",
+          "field": "area_m2",
+          "checked_against": "unit_register.csv",
+          "why": "Ghi 63 m² cho căn U0304, sổ căn 85,1 m²"
+        },
+        {
+          "rule": "R06",
+          "level": "conflict",
+          "document": "SIM-03-TH",
+          "field": "unit_id",
+          "checked_against": "SIM-03-DN",
+          "why": "Mã căn U0304 khác U0303 trong phiếu đề nghị"
+        },
+        {
+          "rule": "R09",
+          "level": "note",
+          "document": null,
+          "field": "parcel_no",
+          "checked_against": "project_register.json",
+          "why": "Số tờ, số thửa của dự án chưa xác minh"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thủ tục cấp Giấy chứng nhận và chuyển nhượng căn hộ | Green Skyline 3D-GIS</title>
+<meta name="description" content="Các bước, danh mục giấy tờ và cách tính hạn trả cho hai thủ tục về căn hộ chung cư tại Thành phố Hồ Chí Minh.">
+<link rel="icon" href="img/bieu_tuong.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="gs-site.css?v=ql16">
+<style>
+.tabs2{display:flex;gap:8px;margin-top:26px;flex-wrap:wrap}.tabs2 button{min-height:48px;padding:8px 20px;border:1px solid #aebdb7;border-radius:8px;background:#fff;font:600 15.5px var(--f);color:var(--ink);cursor:pointer}
+.tabs2 button[aria-selected=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:64px;align-items:start}
+.steps{list-style:none;counter-reset:s;margin:24px 0 0;padding:0}
+.steps li{counter-increment:s;position:relative;padding:0 0 24px 52px}.steps li:before{content:counter(s);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;background:var(--soft);color:var(--teal-d);font-weight:700;display:grid;place-items:center}
+.steps li:not(:last-child):after{content:"";position:absolute;left:15.5px;top:36px;bottom:6px;width:1px;background:#b9c7c2}
+.steps p{color:var(--muted);font-size:15.5px;margin-top:3px}
+.f{display:flex;gap:16px;flex-wrap:wrap;margin-top:20px}.f label{flex:1 1 190px;font-size:14px;font-weight:500;color:var(--muted)}.f input{display:block;width:100%;margin-top:5px;color:var(--ink)}
+.ck{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid #b9c7c2}.ck li{border-bottom:1px solid var(--line)}.ck label{display:flex;gap:14px;padding:13px 2px;cursor:pointer;align-items:flex-start}
+.page .ck input{flex:none;width:22px;height:22px;min-height:0;margin:2px 0 0;accent-color:var(--teal)}.ck small{display:block;color:var(--muted);font-size:14px}
+.sum{margin-top:18px;padding:14px 16px;border-radius:8px;background:#fdf0d8;color:#5f3a00;font-weight:500}.sum.ok{background:var(--soft);color:var(--teal-d)}
+#due{margin-top:16px;font-size:17px;font-weight:600}
+@media(max-width:900px){.two{grid-template-columns:1fr;gap:40px}.tabs2 button{flex:1 1 100%}}
+@media print{.two{display:block}.tabs2 button[aria-selected=false]{display:none}}
+</style>
+</head>
+<body class="page">
+<header id="site-head"></header>
+<main id="noi-dung">
+<div class="head2"><div class="wrap"><h1>Thủ tục về căn hộ</h1><p class="lead">Tóm tắt theo thủ tục kèm Quyết định số 5548/QĐ-UBND ngày 26/8/2026 của Chủ tịch UBND Thành phố Hồ Chí Minh. Trang này giúp chuẩn bị giấy tờ, không nhận hồ sơ.</p>
+<div class="tabs2 " role="tablist" aria-label="Chọn thủ tục"><button role="tab" id="t0" aria-controls="body" data-k="cap-giay">Cấp Giấy chứng nhận lần đầu</button><button role="tab" id="t1" aria-controls="body" data-k="chuyen-nhuong">Đăng ký chuyển nhượng</button></div></div></div>
+<section class="band"><div class="wrap two" id="body" role="tabpanel">
+  <div><h2>Các bước</h2><p class="lead" id="who"></p><ol class="steps" id="steps"></ol>
+    <h2 style="margin-top:28px">Tính hạn trả</h2>
+    <div class="f"><label>Ngày nhận đủ hồ sơ<input type="date" id="d"></label><label id="nl">Số hồ sơ nộp cùng lúc<input type="number" id="n" min="1" max="2000" value="1" inputmode="numeric"></label></div>
+    <div id="due" aria-live="polite"></div>
+    <p class="small" style="margin-top:6px">Tính từ ngày làm việc kế tiếp, không tính thứ Bảy, Chủ nhật. Chưa trừ ngày lễ và các khoảng thời gian được loại trừ theo quy định.</p>
+  </div>
+  <div>
+    <h2>Danh mục giấy tờ</h2><p class="lead">Đánh dấu giấy tờ đã có để biết còn thiếu gì.</p>
+    <div class="f"><label>Căn hộ<input id="can" list="codes" placeholder="Ví dụ T1.03.05" autocomplete="off"><datalist id="codes"></datalist></label></div><div class="small" id="can-i" style="margin-top:6px" aria-live="polite"></div>
+    <ul class="ck" id="ck"></ul><div class="sum" id="sum" aria-live="polite"></div>
+    <div style="margin-top:14px" class="noprint"><button class="btn line" onclick="print()">In danh mục</button></div>
+  </div>
+</div></section>
+<section class="band alt"><div class="wrap"><h2>Lưu ý khi dùng</h2><p class="lead">Quy định có thể thay đổi, nhất là khi Luật Đất đai số 47/2026/QH16 có hiệu lực từ ngày 01/7/2027. Trước khi nộp, hãy đối chiếu với <a href="https://sonnmt.hochiminhcity.gov.vn/portal/document/2026/08/28101948/ND_TTHC_Dat_dai_QD44_signed.pdf">văn bản thủ tục của Thành phố</a> (thủ tục số 13 và 21) hoặc hỏi nơi tiếp nhận hồ sơ.</p></div></section>
+</main>
+<footer id="site-foot"></footer>
+<script src="gs-site.js?v=ql16"></script>
+<script src="gs-registry.js?v=ql16"></script>
+<script src="gs-data.js?v=ql16"></script>
+<script src="gs-thu-tuc.js?v=ql16"></script>
+<script>
+(function () {
+const G = GSData, TT = GSThuTuc, $ = id => document.getElementById(id), have = {}; let k = "cap-giay";
+function draw() {
+  const t = TT.LIST[k]; document.querySelectorAll("[role=tab]").forEach(b => { const on = b.dataset.k === k; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; if (on) $("body").setAttribute("aria-labelledby", b.id); });
+  $("who").textContent = t.when; $("steps").innerHTML = t.steps.map(s => `<li><h3>${s[0]}</h3><p>${s[1]}</p></li>`).join("");
+  $("ck").innerHTML = t.docs.map((d, i) => `<li><label><input type="checkbox" data-i="${i}"${have[k + i] ? " checked" : ""}><span>${d[0]}${d[1] ? `<small>${d[1]}</small>` : ""}</span></label></li>`).join("");
+  $("nl").hidden = k !== "cap-giay"; sum(); due();
+}
+function sum() {
+  const t = TT.LIST[k], miss = t.docs.filter((d, i) => !d[2] && !have[k + i]), s = $("sum"); s.className = "sum" + (miss.length ? "" : " ok");
+  s.textContent = miss.length ? `Còn thiếu ${miss.length} giấy tờ bắt buộc.` : "Đã đủ giấy tờ bắt buộc. Xem lại các giấy tờ chỉ cần trong trường hợp riêng.";
+}
+function due() {
+  const v = $("d").value, n = Math.max(1, Math.floor(+$("n").value || 1)), days = TT.days(k, n); if (!v) return $("due").textContent = `Thời hạn: ${days} ngày làm việc.`;
+  const r = TT.addWork(v, days); $("due").textContent = `Hạn trả: ${r.toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" })} (${days} ngày làm việc).`;
+}
+function unit() { const q = $("can").value.trim(), u = q && !GSSite.PUB && G.findUnit(q), o = $("can-i");
+  if (u) o.innerHTML = `Tòa ${u.tower}, tầng ${u.floor}, ${u.gross.toLocaleString("vi-VN")} m² tim tường. <a href="map.html#${u.code}">Xem trên bản đồ</a>`; else o.textContent = q ? "Chưa có căn này trong dữ liệu. Danh mục giấy tờ vẫn dùng được." : ""; }
+if (!GSSite.PUB) $("codes").innerHTML = G.UNITS.filter(u => u.floor === 3).map(u => `<option value="${u.code}">`).join("");
+const tabs = document.querySelector("[role=tablist]"), hash = () => { const h = location.hash.slice(1); if (TT.LIST[h]) k = h; draw(); };
+const to = x => { k = x; history.replaceState(null, "", location.search + "#" + k); draw(); };
+tabs.onclick = e => { const b = e.target.closest("button"); if (b) to(b.dataset.k); };
+tabs.onkeydown = e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { to(k === "cap-giay" ? "chuyen-nhuong" : "cap-giay"); tabs.querySelector("[aria-selected=true]").focus(); } };
+$("ck").onchange = e => { have[k + e.target.dataset.i] = e.target.checked; sum(); };
+$("d").onchange = $("n").oninput = due; $("can").oninput = unit; $("can").value = new URLSearchParams(location.search).get("can") || ""; unit();
+addEventListener("hashchange", hash); hash();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,394 @@
+{
+  "notice": "Sổ dự án của nguyên mẫu nghiên cứu, không phải hồ sơ địa chính. Trường null là chưa có nguồn.",
+  "project_id": "GSL-PROJ-001",
+  "project_id_status": "ASSUMED (mã nội bộ của nguyên mẫu)",
+  "legal_name": {
+    "value": "Nhà chung cư OCC thuộc dự án Khu đô thị – Thương mại – Dịch vụ Quảng Trường Xanh",
+    "source": "SRC-GPXD-1713",
+    "ref": "trang 1",
+    "data_status": "SOURCE_UNREVIEWED"
+  },
+  "trade_name": {
+    "value": "Green Skyline",
+    "source": "SRC-N1",
+    "ref": "tên tệp, tiêu đề",
+    "data_status": "SOURCE_UNREVIEWED"
+  },
+  "site_area_m2": {
+    "value": 12030.52,
+    "source": "SRC-GPXD-1713",
+    "ref": "trang 2",
+    "data_status": "SOURCE_UNREVIEWED"
+  },
+  "parcel": {
+    "parcel_id": "SIM-PARCEL-001",
+    "map_sheet": null,
+    "parcel_no": null,
+    "land_use": null,
+    "geometry": "data/parcel.geojson",
+    "data_status": "ASSUMED",
+    "note": "Ranh thửa là mô phỏng, số tờ và số thửa chưa xác minh. GPXD 1713 (trang 2) có ghi một vị trí thửa, chỉ dùng để đối chiếu khi có bản đồ địa chính."
+  },
+  "buildings": [
+    {
+      "building_id": "GSL-T1",
+      "name": "T1",
+      "floors": {
+        "value": 28,
+        "source": "SRC-GPXD-1713",
+        "ref": "trang 3",
+        "data_status": "SOURCE_UNREVIEWED"
+      },
+      "units_permit": {
+        "value": 305,
+        "source": "SRC-GPXD-1713",
+        "ref": "trang 3",
+        "data_status": "SOURCE_UNREVIEWED"
+      },
+      "units_with_plan": {
+        "value": 12,
+        "source": "SRC-CAD-T3",
+        "ref": "mặt bằng tầng 3",
+        "data_status": "SOURCE_UNREVIEWED"
+      },
+      "plan_floors": [
+        3
+      ],
+      "map_position": {
+        "value": "trong gs-data.js",
+        "source": "SRC-OSM",
+        "ref": null,
+        "data_status": "ASSUMED"
+      }
+    },
+    {
+      "building_id": "GSL-T2",
+      "name": "T2",
+      "floors": {
+        "value": 28,
+        "source": "SRC-GPXD-1713",
+        "ref": "trang 4",
+        "data_status": "SOURCE_UNREVIEWED"
+      },
+      "units_permit": {
+        "value": 351,
+        "source": "SRC-GPXD-1713",
+        "ref": "trang 4",
+        "data_status": "SOURCE_UNREVIEWED"
+      },
+      "units_with_plan": {
+        "value": 7,
+        "source": "SRC-CAD-T3",
+        "ref": "mặt bằng tầng 3",
+        "data_status": "SOURCE_UNREVIEWED"
+      },
+      "plan_floors": [
+        3
+      ],
+      "map_position": {
+        "value": "trong gs-data.js",
+        "source": "SRC-OSM",
+        "ref": null,
+        "data_status": "ASSUMED"
+      }
+    },
+    {
+      "building_id": "GSL-T3A",
+      "name": "T3A",
+      "floors": {
+        "value": 40,
+        "source": "SRC-GPXD-1713",
+        "ref": "trang 4",
+        "data_status": "SOURCE_UNREVIEWED"
+      },
+      "units_permit": {
+        "value": 293,
+        "source": "SRC-GPXD-1713",
+        "ref": "trang 4",
+        "data_status": "SOURCE_UNREVIEWED"
+      },
+      "units_with_plan": {
+        "value": 8,
+        "source": "SRC-CAD-T3",
+        "ref": "mặt bằng tầng 3",
+        "data_status": "SOURCE_UNREVIEWED"
+      },
+      "plan_floors": [
+        3
+      ],
+      "map_position": {
+        "value": "trong gs-data.js",
+        "source": "SRC-OSM",
+        "ref": null,
+        "data_status": "ASSUMED"
+      }
+    },
+    {
+      "building_id": "GSL-T3B",
+      "name": "T3B",
+      "floors": {
+        "value": 40,
+        "source": "SRC-GPXD-1713",
+        "ref": "trang 4",
+        "data_status": "SOURCE_UNREVIEWED"
+      },
+      "units_permit": {
+        "value": 293,
+        "source": "SRC-GPXD-1713",
+        "ref": "trang 4",
+        "data_status": "SOURCE_UNREVIEWED"
+      },
+      "units_with_plan": {
+        "value": 8,
+        "source": "SRC-CAD-T3",
+        "ref": "mặt bằng tầng 3",
+        "data_status": "SOURCE_UNREVIEWED"
+      },
+      "plan_floors": [
+        3
+      ],
+      "map_position": {
+        "value": "trong gs-data.js",
+        "source": "SRC-OSM",
+        "ref": null,
+        "data_status": "ASSUMED"
+      }
+    }
+  ],
+  "land_assets": [
+    {
+      "asset_id": "GSL-T1",
+      "parcel_id": "SIM-PARCEL-001",
+      "name": "Tòa T1",
+      "group": "Nhà chung cư",
+      "facts": "28 tầng, 305 căn hộ",
+      "source": "SRC-GPXD-1713",
+      "ref": "trang 3",
+      "data_status": "SOURCE_UNREVIEWED",
+      "shape": "T1",
+      "ownership": {
+        "value": null,
+        "data_status": "MISSING"
+      }
+    },
+    {
+      "asset_id": "GSL-T2",
+      "parcel_id": "SIM-PARCEL-001",
+      "name": "Tòa T2",
+      "group": "Nhà chung cư",
+      "facts": "28 tầng, 351 căn hộ",
+      "source": "SRC-GPXD-1713",
+      "ref": "trang 4",
+      "data_status": "SOURCE_UNREVIEWED",
+      "shape": "T2",
+      "ownership": {
+        "value": null,
+        "data_status": "MISSING"
+      }
+    },
+    {
+      "asset_id": "GSL-T3A",
+      "parcel_id": "SIM-PARCEL-001",
+      "name": "Tòa T3A",
+      "group": "Nhà chung cư",
+      "facts": "40 tầng, 293 căn hộ",
+      "source": "SRC-GPXD-1713",
+      "ref": "trang 4",
+      "data_status": "SOURCE_UNREVIEWED",
+      "shape": "T3A",
+      "ownership": {
+        "value": null,
+        "data_status": "MISSING"
+      }
+    },
+    {
+      "asset_id": "GSL-T3B",
+      "parcel_id": "SIM-PARCEL-001",
+      "name": "Tòa T3B",
+      "group": "Nhà chung cư",
+      "facts": "40 tầng, 293 căn hộ",
+      "source": "SRC-GPXD-1713",
+      "ref": "trang 4",
+      "data_status": "SOURCE_UNREVIEWED",
+      "shape": "T3B",
+      "ownership": {
+        "value": null,
+        "data_status": "MISSING"
+      }
+    },
+    {
+      "asset_id": "GSL-DE",
+      "parcel_id": "SIM-PARCEL-001",
+      "name": "Khối đế tầng 1–2",
+      "group": "Nhà chung cư",
+      "facts": "Diện tích xây dựng 7.722,14 m², sàn 12.939,1 m²; 52 căn hộ (cộng từ trang 3) và nhà trẻ",
+      "source": "SRC-GPXD-1713",
+      "ref": "trang 2–3",
+      "data_status": "SOURCE_UNREVIEWED",
+      "shape": "podium",
+      "ownership": {
+        "value": null,
+        "data_status": "MISSING"
+      }
+    },
+    {
+      "asset_id": "GSL-KT",
+      "parcel_id": "SIM-PARCEL-001",
+      "name": "Hai khối căn hộ thấp ở sân tầng 3",
+      "group": "Nhà chung cư",
+      "facts": "Cao 3,5 m và 8,25 m, tổng sàn 476,54 m²",
+      "source": "SRC-GPXD-1713",
+      "ref": "trang 4",
+      "data_status": "SOURCE_UNREVIEWED",
+      "shape": "blocks",
+      "ownership": {
+        "value": null,
+        "data_status": "MISSING"
+      }
+    },
+    {
+      "asset_id": "GSL-HAM",
+      "parcel_id": "SIM-PARCEL-001",
+      "name": "Hai tầng hầm",
+      "group": "Phần ngầm",
+      "facts": "Mỗi tầng 9.789,51 m² sàn; để xe và kỹ thuật",
+      "source": "SRC-GPXD-1713",
+      "ref": "trang 3",
+      "data_status": "SOURCE_UNREVIEWED",
+      "shape": null,
+      "ownership": {
+        "value": null,
+        "data_status": "MISSING"
+      }
+    },
+    {
+      "asset_id": "GSL-CN20",
+      "parcel_id": "SIM-PARCEL-001",
+      "name": "Tầng 20 nối T3A và T3B",
+      "group": "Không gian chung",
+      "facts": "Sàn 1.100,58 m²; gian lánh nạn, sinh hoạt cộng đồng",
+      "source": "SRC-GPXD-1713",
+      "ref": "trang 4",
+      "data_status": "SOURCE_UNREVIEWED",
+      "shape": "bridge",
+      "ownership": {
+        "value": null,
+        "data_status": "MISSING"
+      }
+    },
+    {
+      "asset_id": "GSL-SV3",
+      "parcel_id": "SIM-PARCEL-001",
+      "name": "Sân vườn, cảnh quan tầng 3",
+      "group": "Không gian chung",
+      "facts": "Nối các khối với nhau; giấy phép không ghi diện tích",
+      "source": "SRC-GPXD-1713",
+      "ref": "trang 3",
+      "data_status": "SOURCE_UNREVIEWED",
+      "shape": null,
+      "ownership": {
+        "value": null,
+        "data_status": "MISSING"
+      }
+    },
+    {
+      "asset_id": "GSL-HT",
+      "parcel_id": "SIM-PARCEL-001",
+      "name": "Công trình phụ trợ",
+      "group": "Hạ tầng ngoài nhà",
+      "facts": "Cổng, tường rào, cây xanh, đường nội bộ, chiếu sáng, cấp điện, cấp thoát nước",
+      "source": "SRC-GPXD-1713",
+      "ref": "trang 4",
+      "data_status": "SOURCE_UNREVIEWED",
+      "shape": null,
+      "ownership": {
+        "value": null,
+        "data_status": "MISSING"
+      }
+    }
+  ],
+  "land_assets_note": "Theo thiết kế được cấp phép, chưa phải hiện trạng hoàn công hay tài sản đã đăng ký",
+  "unit_totals": [
+    {
+      "value": 1296,
+      "scope": "Toàn dự án",
+      "source": "SRC-GPXD-1713",
+      "ref": "trang 4"
+    },
+    {
+      "value": 1242,
+      "scope": "Cộng 4 tháp T1, T2, T3A, T3B",
+      "source": "SRC-GPXD-1713",
+      "ref": "trang 3–4"
+    },
+    {
+      "value": 1251,
+      "scope": "Mục C.HỘ trong bảng tổng hợp",
+      "source": "SRC-N1",
+      "ref": "trang 1"
+    }
+  ],
+  "unit_totals_status": "Chưa xác minh, không chọn số nào làm số đúng",
+  "sources": {
+    "SRC-CAD-T3": {
+      "title": "Tang 3.dwg",
+      "kind": "Bản vẽ CAD",
+      "version": "Bản trong hồ sơ dự án, chưa rõ ngày phát hành",
+      "use": "Ranh căn, đường bao và diện tích tim tường tầng 3 của T1, T2, T3A, T3B",
+      "limit": "Chưa đối chiếu bản vẽ được duyệt hoặc hoàn công"
+    },
+    "SRC-GPXD-1713": {
+      "title": "Giấy phép xây dựng 1713/GPXD",
+      "kind": "Giấy phép",
+      "version": "09/5/2023",
+      "use": "Số tầng, chiều cao tầng, số căn theo tầng và theo tháp, diện tích khu đất",
+      "limit": "Đọc từ bản scan; văn bản 90/SXD-KTKT năm 2025 về điều chỉnh không làm đổi tường bao và diện tích căn, có thêm khu vệ sinh công cộng 52,2 m² ở tầng 3 tháp T2"
+    },
+    "SRC-N1": {
+      "title": "GREEN SKYLINE_N1.pdf",
+      "kind": "Hồ sơ sản phẩm",
+      "version": "Không ghi ngày",
+      "use": "Tổng số căn 1.251, mặt bằng cảnh quan tầng 3, vị trí tương đối 4 tòa",
+      "limit": "Không phải bản vẽ hoàn công"
+    },
+    "SRC-OSM": {
+      "title": "OpenStreetMap và ảnh vệ tinh Esri",
+      "kind": "Nền bản đồ",
+      "version": "Truy cập 12/2026",
+      "use": "Đặt mô hình lên bản đồ",
+      "limit": "Không phải tọa độ địa chính"
+    }
+  },
+  "open_issues": [
+    {
+      "id": "ISS-01",
+      "title": "Số tờ, số thửa và ranh thửa của dự án",
+      "detail": "Chưa có tờ bản đồ địa chính đã đối chiếu. Ranh đang hiện là thửa giả định, số tờ và số thửa để trống."
+    },
+    {
+      "id": "ISS-02",
+      "title": "Tổng số căn khác nhau giữa các nguồn",
+      "detail": "GPXD 1713 ghi 1.296 căn toàn dự án. Bốn tháp có 1.242 căn, khối đế có 52 căn (4 + 17 + 18 + 11 + 2, trang 3), còn lại 2 căn ứng với hai khối căn hộ ở sân tầng 3 (suy luận, giấy phép không ghi số căn của hai khối này). N1 ghi 1.251, chưa rõ tính những khối nào; có thể là đã trừ 45 shophouse mà các trang môi giới nêu (1.251 + 45 = 1.296), chưa xác minh."
+    },
+    {
+      "id": "ISS-03",
+      "title": "Mặt bằng các tầng khác tầng 3",
+      "detail": "Chỉ có CAD tầng 3. Các tầng khác chỉ hiện số căn theo GPXD, không vẽ ranh căn."
+    },
+    {
+      "id": "ISS-04",
+      "title": "Khối đế và 2 khối thấp ở sân tầng 3",
+      "detail": "GPXD có căn hộ ở tầng 1–2 và ở 2 khối thấp, nhưng chưa có mặt bằng căn trong dữ liệu này."
+    },
+    {
+      "id": "ISS-05",
+      "title": "Vị trí mô hình trên bản đồ",
+      "detail": "Đặt theo OpenStreetMap và ảnh vệ tinh, là giả định, không phải tọa độ đo đạc."
+    },
+    {
+      "id": "ISS-06",
+      "title": "Tài sản gắn liền với đất",
+      "detail": "Lấy theo giấy phép xây dựng, chưa đối chiếu hoàn công. Loại đất và phần sở hữu chung, riêng chưa có chứng cứ."
+    }
+  ]
+}

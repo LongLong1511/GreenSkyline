@@ -1,0 +1,15 @@
+MÔ PHỎNG – KHÔNG CÓ GIÁ TRỊ PHÁP LÝ
+
+Loại tài liệu: Phiếu trích mặt bằng căn (mô phỏng)
+Mã tài liệu: SIM-03-MB
+Mã hồ sơ: SIM-HS-03
+Mã tòa: GSL-T2
+Tầng: 3
+Số căn: 03
+Mã căn: GSL-T2-F03-U0303
+Diện tích tim tường (m2): 69,5
+Nguồn bản vẽ: SRC-CAD-T3
+
+Nội dung: Căn nằm trên mặt bằng tầng 3 tòa T2.
+
+MÔ PHỎNG – KHÔNG CÓ GIÁ TRỊ PHÁP LÝ

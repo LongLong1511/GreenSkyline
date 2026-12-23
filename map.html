@@ -3,38 +3,84 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Green Skyline – Bản đồ 3D</title>
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css">
+<title>Bản đồ 2D | Green Skyline 3D-GIS</title>
+<meta name="description" content="Bản đồ 2D khu chung cư Green Skyline: thửa đất, tòa, tầng, căn, quy hoạch và giá đất.">
+<link rel="icon" href="img/bieu_tuong.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="gs-site.css?v=ql16">
 <style>
-  html, body, #map { margin: 0; height: 100%; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
-  .gd-popup .maplibregl-popup-content { border-radius: 10px; padding: 12px 14px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
-  #err { position: absolute; left: 50%; top: 20px; transform: translateX(-50%); background: #fff3cd; color: #7a5a00; padding: 8px 14px; border-radius: 8px; display: none; z-index: 5; }
+  #stage{z-index:0;--gsx-z:1100;--gsx-zp:1000;--gsx-b:30px;--gsx-t:24px;font:13.5px/1.45 var(--f);color:var(--ink)}
+  #stage #gs-x{top:12px}#map{position:absolute;inset:0;font:inherit;background:#e9eeec}
+  #lop{position:absolute;left:12px;top:12px;z-index:1050;width:270px;max-height:calc(100% - 60px);overflow:auto;background:#fff;border-radius:10px;box-shadow:0 4px 18px rgba(15,40,35,.2)}
+  #lop *{box-sizing:border-box}#lop>button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:0 14px;gap:14px;border:0;background:none;font:600 14.5px var(--f);color:var(--ink);cursor:pointer}
+  #lop>button:after{content:"";width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}#lop.open>button:after{transform:rotate(-135deg)}
+  #lop-b{display:none;padding:0 14px 12px}#lop.open #lop-b{display:block}
+  .l{border-top:1px solid var(--line);padding:9px 0}.l label{display:flex;gap:10px;align-items:center;min-height:28px;font-weight:500;cursor:pointer}.l input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--teal);flex:none}
+  .l.off label{color:var(--muted);cursor:default}.l .st{font-size:12.5px;color:var(--muted);padding-left:28px}.l input[type=range]{width:100%;margin:6px 0 2px;accent-color:var(--teal)}
+  .l details summary{cursor:pointer;font-size:12.5px;color:var(--teal);padding:3px 0}.lg{font-size:12.5px;display:flex;gap:8px;align-items:center;margin-top:4px}.lg i{flex:none;width:18px;height:11px;border:1px solid #444}
+  .nen{display:flex;gap:6px}.nen button{flex:1;min-height:36px;border:1px solid #aebdb7;border-radius:7px;background:#fff;font:500 13px var(--f);color:var(--ink);cursor:pointer}.nen button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+  .gl-i{font-size:13px;border-top:1px solid #e2e8e5;padding:8px 0 4px}.gl-i>div{display:flex;justify-content:space-between;gap:12px;padding:2px 0}.gl-i>div span:first-child{color:#66736f}.gl-i>div span+span{text-align:right}
+  #lop :focus-visible{outline:2px solid var(--teal);outline-offset:2px}.leaflet-control-attribution{font-size:10px}
+  #err{position:absolute;left:50%;bottom:80px;transform:translateX(-50%);background:#fff3cd;color:#6b4e00;padding:8px 14px;border-radius:8px;display:none;z-index:1000}
+  @media(max-width:767px){#lop{width:auto;max-width:calc(100% - 24px)}#lop.open{width:270px}#stage #gs-x{top:auto}.gsx-open #lop{max-height:42%}.gsx-open .leaflet-control-zoom{display:none}}
 </style>
 </head>
-<body>
-<div id="map"></div>
-<div id="err"></div>
-<script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
-<script>window.GS_BASE = ""; // trình xem chi tiết (index.html) nằm cùng thư mục</script>
-<script src="gs-data.js"></script>
-<script src="gs-map3d.js"></script>
+<body class="app">
+<header id="site-head"></header>
+<div id="stage"><div id="map"></div>
+  <section id="lop" aria-label="Lớp bản đồ"><button type="button" aria-expanded="false" aria-controls="lop-b">Lớp bản đồ</button><div id="lop-b"></div></section>
+  <div id="err" role="status"></div></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="gs-site.js?v=ql16"></script>
+<script>window.GS_BASE = "";</script>
+<script src="gs-registry.js?v=ql16"></script>
+<script src="gs-data.js?v=ql16"></script>
+<script src="gs-precheck.js?v=ql16"></script>
+<script src="gs-dossiers.js?v=ql16"></script>
+<script src="gs-cadastre.js?v=ql16"></script>
+<script src="gs-lop-ban-do.js?v=ql16"></script>
+<script src="gs-explorer.js?v=ql16"></script>
 <script>
-  // Trang bản đồ độc lập: nền OpenFreeMap (miễn phí, không cần khoá API) + mô hình Green Skyline
-  const site = GSData.getSite();
-  const map = new maplibregl.Map({
-    container: "map",
-    style: "https://tiles.openfreemap.org/styles/liberty",
-    center: site.anchor, zoom: 17.2, pitch: 58, bearing: -24, maxPitch: 80,
-    antialias: true, attributionControl: { compact: true }
-  });
-  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
-  map.on("load", function () { GSMap3D.attach(map, maplibregl); });
-  map.on("error", function (e) {
-    if (map.isStyleLoaded()) return;
-    const el = document.getElementById("err");
-    el.textContent = "Không tải được nền bản đồ. Kiểm tra kết nối Internet."; el.style.display = "block";
-    console.error(e.error || e);
-  });
+(function () {
+const $ = id => document.getElementById(id), site = GSData.getSite().anchor, map = L.map("map", { center: [site[1], site[0]], zoom: 18, zoomControl: false, maxZoom: 22 });
+L.control.zoom({ position: "bottomleft", zoomInTitle: "Phóng to", zoomOutTitle: "Thu nhỏ" }).addTo(map); L.control.scale({ imperial: false, position: "bottomleft" }).addTo(map);
+map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+const esri = n => L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`, { attribution: "© Esri", maxZoom: 22, maxNativeZoom: 19, zIndex: 0 });
+const NEN = { "Đường phố": esri("World_Street_Map"), "Vệ tinh": esri("World_Imagery") }; let nen = "Đường phố"; NEN[nen].addTo(map);
+let bao = 0; Object.values(NEN).forEach(l => l.on("tileerror", () => { if (bao++) return; $("err").textContent = "Không tải được một phần nền bản đồ. Kiểm tra kết nối Internet."; $("err").style.display = "block"; setTimeout(() => $("err").style.display = "none", 8000); }));
+const thua = GSCadastre.leafletLayer(L).addTo(map), lop = {};
+
+/* ---------- Bảng lớp ---------- */
+const row = (id, ten, on, sub, extra) => `<div class="l${sub ? " off" : ""}" data-l="${id}"><label><input type="checkbox"${on ? " checked" : ""}${sub ? " disabled" : ""}>${ten}</label>${sub ? `<div class="st">${sub}</div>` : `<input type="range" min="0.1" max="1" step="0.05" value="${id === "thua" ? 1 : .7}" aria-label="Độ đậm lớp ${ten}">${extra || ""}`}</div>`;
+$("lop-b").innerHTML = `<div class="nen" role="group" aria-label="Nền bản đồ" style="margin-bottom:12px">${Object.keys(NEN).map(k => `<button type="button" data-nen="${k}" aria-pressed="${k === nen}">${k}</button>`).join("")}</div>`
+  + row("thua", "Thửa đất (mô phỏng)", true, "", `<details><summary>Chú giải loại đất</summary>${GSCadastre.legend()}</details>`)
+  + GSLop.LOP.map(l => row(l.id, l.ten, false, l.tep ? "" : "Chưa có dữ liệu", '<div class="cg"></div>')).join("");
+GSLop.LOP.forEach((l, i) => {
+  if (!l.tep) return; const pane = map.createPane(l.id); pane.style.zIndex = 350 + i; pane.style.pointerEvents = "none";
+  const el = $("lop-b").querySelector(`[data-l="${l.id}"]`);
+  GSLop.load(l).then(fs => { lop[l.id] = L.geoJSON(fs, { pane: l.id, interactive: false, style: f => ({ color: "#33413d", weight: 1, fillColor: GSLop.mau(l, f.properties), fillOpacity: 1 }) }); el.querySelector(".cg").innerHTML = GSLop.legend(l); pane.style.opacity = .7; if (el.querySelector("input").checked) lop[l.id].addTo(map); GSExplorer.render(); })
+    .catch(e => { l.loi = e.message; el.classList.add("off"); el.querySelector("input").checked = false; el.querySelectorAll("input").forEach(x => x.disabled = true); el.querySelector(".cg").textContent = e.message; });
+});
+$("lop-b").addEventListener("click", e => { const k = e.target.dataset.nen; if (!k || k === nen) return; NEN[nen].remove(); NEN[nen = k].addTo(map); $("lop-b").querySelectorAll("[data-nen]").forEach(b => b.setAttribute("aria-pressed", b.dataset.nen === k)); });
+$("lop-b").addEventListener("input", e => { const id = e.target.closest(".l").dataset.l, l = id === "thua" ? thua : lop[id];
+  if (e.target.type === "range") id === "thua" ? thua.setOpacity(+e.target.value) : map.getPane(id).style.opacity = e.target.value; else if (l) e.target.checked ? l.addTo(map) : l.remove(); });
+const mo = v => { $("lop").classList.toggle("open", v); $("lop").firstElementChild.setAttribute("aria-expanded", v); };
+$("lop").firstElementChild.onclick = () => mo(!$("lop").classList.contains("open")); mo(innerWidth >= 768);
+
+/* ---------- Thửa, tòa, tầng, căn ---------- */
+GSExplorer.mount({ host: $("stage"), mode: () => "2d", extra: () => `<div class="gx-p">${GSLop.info(site[0], site[1])}</div>`,
+  setMode: m => { const s = GSExplorer.state; if (m === "3d") location.href = GSSite.url("mo-hinh.html" + (s.tower ? "#" + (s.unit || s.tower + (s.floor ? "-" + s.floor : "")) : "")); } });
+GSExplorer.leaflet(L, map); GSExplorer.onChange(s => { if (s.open) { map.closePopup(); if (innerWidth < 768) mo(false); } });
+if (!GSExplorer.state.open) map.fitBounds(L.latLngBounds([].concat(...GSData.TOWERS.map(t => GSData.polyRing(t, t.outline).map(p => [p[1], p[0]])))).pad(.35));
+map.on("click", e => {
+  const { lng, lat } = e.latlng, f = map.hasLayer(thua) && GSCadastre.find(lng, lat);
+  if (f && f.properties.ma === "SIM-PARCEL-001") { map.closePopup(); return GSExplorer.go({}); }
+  if (!f && !GSLop.LOP.some(l => l.data)) return;
+  L.popup({ maxWidth: 320, autoPanPadding: [24, 60] }).setLatLng(e.latlng).setContent((f ? GSCadastre.info(f) : "") + `<div style="margin-top:8px">${GSLop.info(lng, lat)}</div>`).openOn(map);
+});
+window.GSMap2D = { map, lop };
+})();
 </script>
 </body>
 </html>
